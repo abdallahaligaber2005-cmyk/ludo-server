@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#0f1222">
+<title>Ludo</title>
+<link rel="stylesheet" href="style.css"><link rel="icon" href="data:,">
+</head>
+<body>
+<div id="app">
+  <div id="banner" class="banner hidden"></div>
+  <div id="toast" class="toast hidden"></div>
+
+  <!-- HOME -->
+  <section id="s-home" class="screen">
+    <header class="top"><div class="logo">LUDO</div><div class="tools" id="tools-home"></div></header>
+    <div class="hero">
+      <svg viewBox="0 0 120 120" class="heroboard" id="hero"></svg>
+    </div>
+    <div class="card">
+      <label class="lbl" data-i="yourName"></label>
+      <input id="name" maxlength="14" autocomplete="off">
+      <div class="row2">
+        <button class="btn primary" id="b-create" data-i="createRoom"></button>
+      </div>
+      <div class="join">
+        <input id="code" maxlength="4" autocomplete="off" autocapitalize="characters" placeholder="ABCD" dir="ltr">
+        <button class="btn" id="b-join" data-i="join"></button>
+      </div>
+      <div class="sep"><span data-i="or"></span></div>
+      <button class="btn ghost" id="b-local" data-i="playBots"></button>
+      <details class="srv">
+        <summary data-i="server"></summary>
+        <input id="server" dir="ltr" placeholder="wss://your-server.example" autocomplete="off" autocapitalize="off">
+        <div class="hint" data-i="serverHint"></div>
+        <div id="srvstat" class="hint"></div>
+      </details>
+    </div>
+  </section>
+
+  <!-- BOTS SETUP -->
+  <section id="s-bots" class="screen hidden">
+    <header class="top"><button class="icon" id="b-bots-back" aria-label="back"></button><div class="logo small" data-i="playBots"></div><div class="tools"></div></header>
+    <div class="card center">
+      <div class="lbl" data-i="howManyBots"></div>
+      <div class="chips3">
+        <button class="btn" data-bots="1">1</button><button class="btn" data-bots="2">2</button><button class="btn" data-bots="3">3</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- LOBBY -->
+  <section id="s-lobby" class="screen hidden">
+    <header class="top"><button class="icon" id="b-lobby-leave" aria-label="leave"></button><div class="logo small" data-i="lobby"></div><div class="tools" id="tools-lobby"></div></header>
+    <div class="card center">
+      <div class="lbl" data-i="roomCode"></div>
+      <div class="bigcode" id="l-code" dir="ltr"></div>
+      <button class="btn small" id="b-share" data-i="share"></button>
+    </div>
+    <div class="card"><div id="l-players" class="plist"></div>
+      <div class="row2" id="l-host">
+        <button class="btn" id="b-addbot" data-i="addBot"></button>
+        <button class="btn primary" id="b-start" data-i="start"></button>
+      </div>
+      <div class="hint center" id="l-wait" data-i="waitHost"></div>
+    </div>
+  </section>
+
+  <!-- GAME -->
+  <section id="s-game" class="screen hidden">
+    <header class="top"><button class="icon" id="b-game-leave" aria-label="leave"></button><div class="roomtag" id="g-code" dir="ltr"></div><div class="tools" id="tools-game"></div></header>
+    <div id="chips" class="chips"></div>
+    <div class="timer"><div id="timerbar"></div></div>
+    <div class="boardwrap"><svg id="board" viewBox="0 0 15 15" dir="ltr"></svg></div>
+    <div class="dock">
+      <div id="status" class="status"></div>
+      <button id="dice" class="dice" aria-label="roll"></button>
+    </div>
+  </section>
+
+  <!-- RESULT -->
+  <div id="result" class="modal hidden">
+    <div class="sheet">
+      <div class="trophy" id="r-title"></div>
+      <div id="r-list" class="rlist"></div>
+      <div class="row2"><button class="btn primary" id="b-again"></button><button class="btn" id="b-home" data-i="home"></button></div>
+    </div>
+  </div>
+</div>
+<script src="config.js"></script>
+<script src="engine.js"></script>
+<script src="room.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

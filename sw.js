@@ -1,6 +1,6 @@
 /* Ludo service worker: network-first app shell with offline fallback (never touches the game socket). */
-var C = 'ludo-v193';
-var SHELL = ['./', 'index.html', 'style.css', 'app.js', 'room.js', 'engine.js', 'config.js', 'manifest.webmanifest', 'n1.ogg', 'icon-192.png', 'icon-512.png'];
+var C = 'ludo-v194';
+var SHELL = ['./', 'index.html', 'style.css', 'app.js', 'room.js', 'engine.js', 'config.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
 self.addEventListener('install', function (e) { e.waitUntil(caches.open(C).then(function (c) { return c.addAll(SHELL); }).then(function () { return self.skipWaiting(); })); });
 self.addEventListener('activate', function (e) { e.waitUntil(caches.keys().then(function (k) { return Promise.all(k.filter(function (x) { return x !== C; }).map(function (x) { return caches.delete(x); })); }).then(function () { return self.clients.claim(); })); });
 self.addEventListener('fetch', function (e) {

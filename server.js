@@ -37,8 +37,43 @@ const SESSION_KEY = process.env.SESSION_SECRET || LUDO_SECRET || crypto.randomBy
 const MAX_ACCOUNTS = 20000;
 let accounts = {};
 try { accounts = JSON.parse(fs.readFileSync(DATA_FILE, 'utf8')) || {}; } catch (e) {}
+/* Upstash Redis (REST) persistence: one hash, field = lowercase username, value = account JSON */
+const UP_URL = (process.env.UPSTASH_URL || '').replace(/\/$/, ''), UP_TOKEN = process.env.UPSTASH_TOKEN || '', UP_HASH = process.env.UPSTASH_HASH || 'ludo:acc';
+function upCall(path, body) {
+  return new Promise((resolve) => {
+    if (!UP_URL || !UP_TOKEN) return resolve(null);
+    try {
+      const u = new URL(UP_URL + path), data = JSON.stringify(body);
+      const rq = require('https').request({ hostname: u.hostname, path: u.pathname, method: 'POST', timeout: 8000, headers: { Authorization: 'Bearer ' + UP_TOKEN, 'content-type': 'application/json', 'content-length': Buffer.byteLength(data) } }, (res) => {
+        let b = ''; res.on('data', (d) => b += d); res.on('end', () => { try { resolve(JSON.parse(b)); } catch (e) { resolve(null); } });
+      });
+      rq.on('error', () => resolve(null)); rq.on('timeout', () => { rq.destroy(); resolve(null); });
+      rq.end(data);
+    } catch (e) { resolve(null); }
+  });
+}
+let upReady = !UP_URL;
+async function loadAccounts() {
+  if (!UP_URL) return;
+  const r = await upCall('', ['HGETALL', UP_HASH]);
+  if (r && Array.isArray(r.result)) {
+    let n = 0;
+    for (let i = 0; i + 1 < r.result.length; i += 2) { try { accounts[r.result[i]] = JSON.parse(r.result[i + 1]); n++; } catch (e) {} }
+    upReady = true; console.log('Upstash: loaded ' + n + ' accounts');
+  } else console.log('Upstash: load failed, using local file only');
+}
+const dirty = new Set();
 let saveT = null;
-function saveAccounts() { if (saveT) return; saveT = setTimeout(() => { saveT = null; fs.writeFile(DATA_FILE, JSON.stringify(accounts), () => {}); }, 1500); }
+function flushAccounts() {
+  saveT = null;
+  fs.writeFile(DATA_FILE, JSON.stringify(accounts), () => {});
+  if (!UP_URL || !upReady || !dirty.size) return;
+  const keys = [...dirty]; dirty.clear();
+  upCall('/pipeline', keys.filter(k => accounts[k]).map(k => ['HSET', UP_HASH, k, JSON.stringify(accounts[k])])).then((r) => { if (!r) keys.forEach(k => dirty.add(k)); });
+}
+function saveAcct(k) { if (k) dirty.add(k); if (!saveT) saveT = setTimeout(flushAccounts, 1200); }
+function saveAccounts() { Object.keys(accounts).forEach(k => dirty.add(k)); if (!saveT) saveT = setTimeout(flushAccounts, 1200); }
+process.on('SIGTERM', () => { try { flushAccounts(); } catch (e) {} setTimeout(() => process.exit(0), 1500); });
 const UNAME = /^[A-Za-z0-9_\u0621-\u064A]{3,14}$/;
 const key = (u) => u.toLowerCase();
 function hashPw(pw, salt) { return crypto.scryptSync(pw, salt, 32, { N: 4096 }).toString('hex'); }
@@ -75,7 +110,13 @@ const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.
 const EMBED = {"/icon-180.png": ["image/png", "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"], "/icon-192.png": ["image/png", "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"], "/icon-512.png": ["image/png", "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"], "/manifest.webmanifest": ["application/manifest+json", "eyJuYW1lIjoiTHVkbyDZhNmI2K/ZiCIsInNob3J0X25hbWUiOiJMdWRvIiwiZGVzY3JpcHRpb24iOiJNdWx0aXBsYXllciBMdWRvIHdpdGggdm9pY2UgY2hhdCIsInN0YXJ0X3VybCI6Ii4vaW5kZXguaHRtbCIsInNjb3BlIjoiLi8iLCJkaXNwbGF5Ijoic3RhbmRhbG9uZSIsIm9yaWVudGF0aW9uIjoicG9ydHJhaXQiLCJiYWNrZ3JvdW5kX2NvbG9yIjoiIzBmMTIyMiIsInRoZW1lX2NvbG9yIjoiIzBmMTIyMiIsImljb25zIjpbeyJzcmMiOiJpY29uLTE5Mi5wbmciLCJzaXplcyI6IjE5MngxOTIiLCJ0eXBlIjoiaW1hZ2UvcG5nIiwicHVycG9zZSI6ImFueSBtYXNrYWJsZSJ9LHsic3JjIjoiaWNvbi01MTIucG5nIiwic2l6ZXMiOiI1MTJ4NTEyIiwidHlwZSI6ImltYWdlL3BuZyIsInB1cnBvc2UiOiJhbnkgbWFza2FibGUifV19Cg=="], "/sw.js": ["text/javascript", "LyogTHVkbyBzZXJ2aWNlIHdvcmtlcjogbmV0d29yay1maXJzdCBhcHAgc2hlbGwgd2l0aCBvZmZsaW5lIGZhbGxiYWNrIChuZXZlciB0b3VjaGVzIHRoZSBnYW1lIHNvY2tldCkuICovCnZhciBDID0gJ2x1ZG8tdjEzJzsKdmFyIFNIRUxMID0gWycuLycsICdpbmRleC5odG1sJywgJ3N0eWxlLmNzcycsICdhcHAuanMnLCAncm9vbS5qcycsICdlbmdpbmUuanMnLCAnY29uZmlnLmpzJywgJ21hbmlmZXN0LndlYm1hbmlmZXN0JywgJ2ljb24tMTkyLnBuZycsICdpY29uLTUxMi5wbmcnXTsKc2VsZi5hZGRFdmVudExpc3RlbmVyKCdpbnN0YWxsJywgZnVuY3Rpb24gKGUpIHsgZS53YWl0VW50aWwoY2FjaGVzLm9wZW4oQykudGhlbihmdW5jdGlvbiAoYykgeyByZXR1cm4gYy5hZGRBbGwoU0hFTEwpOyB9KS50aGVuKGZ1bmN0aW9uICgpIHsgcmV0dXJuIHNlbGYuc2tpcFdhaXRpbmcoKTsgfSkpOyB9KTsKc2VsZi5hZGRFdmVudExpc3RlbmVyKCdhY3RpdmF0ZScsIGZ1bmN0aW9uIChlKSB7IGUud2FpdFVudGlsKGNhY2hlcy5rZXlzKCkudGhlbihmdW5jdGlvbiAoaykgeyByZXR1cm4gUHJvbWlzZS5hbGwoay5maWx0ZXIoZnVuY3Rpb24gKHgpIHsgcmV0dXJuIHggIT09IEM7IH0pLm1hcChmdW5jdGlvbiAoeCkgeyByZXR1cm4gY2FjaGVzLmRlbGV0ZSh4KTsgfSkpOyB9KS50aGVuKGZ1bmN0aW9uICgpIHsgcmV0dXJuIHNlbGYuY2xpZW50cy5jbGFpbSgpOyB9KSk7IH0pOwpzZWxmLmFkZEV2ZW50TGlzdGVuZXIoJ2ZldGNoJywgZnVuY3Rpb24gKGUpIHsKICB2YXIgciA9IGUucmVxdWVzdDsgaWYgKHIubWV0aG9kICE9PSAnR0VUJykgcmV0dXJuOwogIHZhciB1ID0gbmV3IFVSTChyLnVybCk7IGlmICh1Lm9yaWdpbiAhPT0gbG9jYXRpb24ub3JpZ2luIHx8IHUucGF0aG5hbWUgPT09ICcvaGVhbHRoJykgcmV0dXJuOwogIGUucmVzcG9uZFdpdGgoZmV0Y2gocikudGhlbihmdW5jdGlvbiAocmVzKSB7IGlmIChyZXMgJiYgcmVzLm9rKSB7IHZhciBjcCA9IHJlcy5jbG9uZSgpOyBjYWNoZXMub3BlbihDKS50aGVuKGZ1bmN0aW9uIChjKSB7IGMucHV0KHIsIGNwKTsgfSk7IH0gcmV0dXJuIHJlczsgfSkuY2F0Y2goZnVuY3Rpb24gKCkgeyByZXR1cm4gY2FjaGVzLm1hdGNoKHIpLnRoZW4oZnVuY3Rpb24gKG0pIHsgcmV0dXJuIG0gfHwgY2FjaGVzLm1hdGNoKCdpbmRleC5odG1sJyk7IH0pOyB9KSk7Cn0pOwo="]};
 const server = http.createServer((req, res) => {
   let u = decodeURIComponent((req.url || '/').split('?')[0]);
-  if (u === '/health') { res.writeHead(200, { 'content-type': 'application/json' }); return res.end(JSON.stringify({ ok: true, rooms: rooms.size, v: '1.4' })); }
+  if (u === '/privacy') { res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' }); return res.end('<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Ludo privacy</title><body style="font-family:system-ui;max-width:640px;margin:30px auto;padding:0 16px;line-height:1.6"><h2>Ludo privacy policy</h2><p>Ludo is a free multiplayer Ludo game. If you sign in with Google we receive only your name and verified email address from Google, to create your game account. We do not read any other Google data and do not share, sell or advertise with it. Game data stored: username, avatar, friends, rating, XP. To delete your account, contact the developer at abdallahaligaber155@gmail.com.</p></body>'); }
+  if (u === '/gconfig') { res.writeHead(200, { 'content-type': 'application/json', 'access-control-allow-origin': '*' }); return res.end(JSON.stringify({ id: GOOGLE_CLIENT_ID })); }
+  if (u === '/gauth') {
+    res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' });
+    return res.end('<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Ludo</title><body style="margin:0;background:#0f1222;color:#fff;font-family:system-ui;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;gap:18px"><h2>Ludo</h2><div id=b></div><p id=m style="opacity:.7"></p><script src="https://accounts.google.com/gsi/client" async defer></script><script>var CID=' + JSON.stringify(GOOGLE_CLIENT_ID) + ';function init(){if(!window.google||!google.accounts){return setTimeout(init,200)}google.accounts.id.initialize({client_id:CID,callback:function(r){document.getElementById("m").textContent="...";location.href="ludo://auth?c="+encodeURIComponent(r.credential)}});google.accounts.id.renderButton(document.getElementById("b"),{theme:"filled_blue",size:"large",shape:"pill",text:"continue_with"})}init()</script>');
+  }
+  if (u === '/health') { res.writeHead(200, { 'content-type': 'application/json' }); return res.end(JSON.stringify({ ok: true, rooms: rooms.size, v: '1.5', google: !!GOOGLE_CLIENT_ID })); }
   if (u === '/') u = '/index.html';
   const f = path.normalize(path.join(WEB, u));
   if (EMBED[u] && !fs.existsSync(f)) { res.writeHead(200, { 'content-type': EMBED[u][0], 'cache-control': 'no-cache' }); return res.end(Buffer.from(EMBED[u][1], 'base64')); }
@@ -150,10 +191,231 @@ function profile(m) {
   return { acct: (a && a.u) || u, av: m.av || (a && a.av) || null };
 }
 
+/* ---------- social, progression, matchmaking (accounts only; persisted with the accounts) ---------- */
+const online = new Map(); // acct key -> Set(conn)
+const SHARE_ALPHA = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+const codeIndex = new Map();
+function newShareCode() { for (let t = 0; t < 50; t++) { let c = ''; for (let i = 0; i < 6; i++) c += SHARE_ALPHA[crypto.randomInt(SHARE_ALPHA.length)]; if (!codeIndex.has(c)) return c; } return null; }
+function ensure(a) {
+  if (!a.code || !codeIndex.has(a.code)) { if (!a.code) a.code = newShareCode(); if (a.code) codeIndex.set(a.code, key(a.u)); }
+  a.friends = a.friends || []; a.inReq = a.inReq || []; a.outReq = a.outReq || []; a.blocked = a.blocked || [];
+  if (typeof a.rating !== 'number') a.rating = 1000;
+  a.xp = a.xp || 0; a.wins = a.wins || 0; a.games = a.games || 0; a.rgames = a.rgames || 0; a.streak = a.streak || 0; a.ach = a.ach || {};
+  return a;
+}
+
+const GOOGLE_CLIENT_ID = process.env.GOOGLE_CLIENT_ID || '724768833315-11jb59ljf1hcidsq1j4pqrhvrcjqebt8.apps.googleusercontent.com';
+function googleVerify(idt) {
+  return new Promise((resolve) => {
+    if (!GOOGLE_CLIENT_ID || typeof idt !== 'string' || idt.length > 4096 || !/^[\w.\-]+$/.test(idt)) return resolve(null);
+    const rq = require('https').get({ hostname: 'oauth2.googleapis.com', path: '/tokeninfo?id_token=' + idt, timeout: 8000 }, (res) => {
+      let b = ''; res.on('data', (d) => { b += d; if (b.length > 20000) rq.destroy(); });
+      res.on('end', () => { try { const j = JSON.parse(b); if (res.statusCode === 200 && j.aud === GOOGLE_CLIENT_ID && j.sub && String(j.email_verified) === 'true' && /accounts\.google\.com$/.test(j.iss || '')) return resolve(j); } catch (e) {} resolve(null); });
+    });
+    rq.on('error', () => resolve(null)); rq.on('timeout', () => { rq.destroy(); resolve(null); });
+  });
+}
+function googleAccount(j) {
+  const k0 = Object.keys(accounts).find((k) => accounts[k].gsub === j.sub); if (k0) return accounts[k0];
+  let base = String(j.given_name || j.name || (j.email || '').split('@')[0] || 'Player').replace(/[^A-Za-z0-9_]/g, '').slice(0, 10) || 'Player';
+  let u = '', tries = 0; do { u = base + (1000 + crypto.randomInt(9000)); tries++; } while ((accounts[key(u)] || !UNAME.test(u)) && tries < 30);
+  if (accounts[key(u)] || !UNAME.test(u)) return null;
+  const salt = crypto.randomBytes(16).toString('hex');
+  const a = accounts[key(u)] = { u, salt, h: hashPw(crypto.randomBytes(24).toString('hex'), salt), av: null, gsub: j.sub, created: Date.now() };
+  ensure(a); saveAcct(key(u)); return a;
+}
+Object.keys(accounts).forEach(k => ensure(accounts[k]));
+const TIERS = [[1800, 'master'], [1600, 'diamond'], [1400, 'platinum'], [1200, 'gold'], [1000, 'silver'], [0, 'bronze']];
+const tierOf = (r) => { for (const t of TIERS) if (r >= t[0]) return t[1]; return 'bronze'; };
+const levelOf = (xp) => 1 + Math.floor(Math.sqrt(xp / 40));
+const xpFor = (lvl) => Math.round(40 * (lvl - 1) * (lvl - 1));
+const today = () => new Date().toISOString().slice(0, 10);
+const yesterday = () => new Date(Date.now() - 864e5).toISOString().slice(0, 10);
+function isOn(k) { const s = online.get(k); return !!(s && s.size); }
+function sendKey(k, o) { const s = online.get(k); if (s) s.forEach(c => c.send(o)); }
+function fview(k) { const a = accounts[k]; if (!a) return null; return { u: a.u, av: a.av || null, on: isOn(k), rating: a.rating, tier: tierOf(a.rating), level: levelOf(a.xp) }; }
+function profileOf(a) {
+  const lvl = levelOf(a.xp);
+  return { user: a.u, av: a.av || null, code: a.code, rating: a.rating, tier: tierOf(a.rating), xp: a.xp, level: lvl, lvlFrom: xpFor(lvl), lvlTo: xpFor(lvl + 1), wins: a.wins, games: a.games, rgames: a.rgames, streak: a.streak, ach: a.ach, dailyReady: a.lastDay !== today() };
+}
+function mePayload(a) {
+  const k = key(a.u);
+  return { t: 'me', p: profileOf(a), friends: a.friends.map(fview).filter(Boolean), inReq: a.inReq.map(fview).filter(Boolean), outReq: a.outReq.map(x => accounts[x] && accounts[x].u).filter(Boolean), blocked: a.blocked.map(x => accounts[x] && accounts[x].u).filter(Boolean) };
+}
+function pushMe(k) { const a = accounts[k]; if (a) sendKey(k, mePayload(a)); }
+function pushPresence(a, on) { const k = key(a.u); a.friends.forEach(f => sendKey(f, { t: 'presence', u: a.u, on })); }
+const ACH = {
+  firstWin: [a => a.wins >= 1, 50], wins10: [a => a.wins >= 10, 100], games25: [a => a.games >= 25, 80],
+  streak3: [a => a.streak >= 3, 60], streak7: [a => a.streak >= 7, 150], friend1: [a => a.friends.length >= 1, 40], gold: [a => a.rating >= 1200, 120]
+};
+function checkAch(k) {
+  const a = accounts[k]; if (!a) return;
+  let again = true;
+  while (again) {
+    again = false;
+    for (const id in ACH) if (!a.ach[id] && ACH[id][0](a)) { a.ach[id] = Date.now(); a.xp += ACH[id][1]; sendKey(k, { t: 'ach', id, xp: ACH[id][1] }); again = true; }
+  }
+}
+const socRate = new Map();
+function rated(k, n, ms) { const now = Date.now(), a = (socRate.get(k) || []).filter(t => now - t < ms); a.push(now); socRate.set(k, a); return a.length > n; }
+setInterval(() => { const n = Date.now(); for (const [k, a] of socRate) if (!a.length || n - a[a.length - 1] > 120000) socRate.delete(k); }, 120000);
+
+const rankPair = new Map(), xpPair = new Map();
+function rankMatch(room) {
+  if (room.phase !== 'over' || room.ranked_done) return;
+  room.ranked_done = true;
+  const g = room.game; if (!g || g.seq < MIN_SEQ) return;
+  Object.keys(accounts).length; const hs = []; room.players.forEach((p, i) => { if (!p.bot && p.acct && accounts[key(p.acct)]) hs.push({ k: key(p.acct), i }); });
+  const uniq = [...new Set(hs.map(h => h.k))]; if (uniq.length < 2) return;
+  const day = today(), sorted = uniq.slice().sort();
+  const pairKey = (x, y) => day + '|' + x + '|' + y;
+  let xpOk = true, rankOk = !!room.ranked;
+  for (let x = 0; x < sorted.length; x++) for (let y = x + 1; y < sorted.length; y++) {
+    const pk = pairKey(sorted[x], sorted[y]);
+    if ((xpPair.get(pk) || 0) >= 6) xpOk = false;
+    if ((rankPair.get(pk) || 0) >= 3) rankOk = false;
+  }
+  if (!xpOk) return;
+  for (let x = 0; x < sorted.length; x++) for (let y = x + 1; y < sorted.length; y++) {
+    const pk = pairKey(sorted[x], sorted[y]);
+    xpPair.set(pk, (xpPair.get(pk) || 0) + 1); if (rankOk) rankPair.set(pk, (rankPair.get(pk) || 0) + 1);
+  }
+  const winI = g.winners && g.winners[0], winner = hs.find(h => h.i === winI);
+  uniq.forEach(k => {
+    const a = ensure(accounts[k]), won = winner && winner.k === k;
+    a.games++; a.xp += 10 + (won ? 25 : 0); if (won) a.wins++;
+    if (rankOk) {
+      a.rgames++;
+      const others = uniq.filter(x => x !== k), opp = others.reduce((t, x) => t + ensure(accounts[x]).rating, 0) / others.length;
+      const exp = 1 / (1 + Math.pow(10, (opp - a.rating) / 400));
+      a.rating = Math.max(100, Math.round(a.rating + 24 * ((won ? 1 : 0) - exp)));
+    }
+    checkAch(k); saveAcct(k); pushMe(k);
+    sendKey(k, { t: 'gameres', won: !!won, ranked: rankOk, rating: a.rating, xp: a.xp });
+  });
+}
+let lbCache = { at: 0, rows: [] };
+function leaderboard() {
+  if (Date.now() - lbCache.at < 20000) return lbCache.rows;
+  const rows = Object.keys(accounts).map(k => accounts[k]).filter(a => a.rgames > 0).sort((x, y) => y.rating - x.rating || y.wins - x.wins).slice(0, 100).map((a, i) => ({ n: i + 1, u: a.u, av: a.av || null, rating: a.rating, tier: tierOf(a.rating), wins: a.wins }));
+  lbCache = { at: Date.now(), rows }; return rows;
+}
+
+/* matchmaking queue */
+const queue = []; // {conn, k, name, ts, ip, av}
+function qRemove(conn) { const i = queue.findIndex(q => q.conn === conn); if (i >= 0) queue.splice(i, 1); }
+function newRoom(opts) {
+  const r = new Room(newCode(), { turnMs: TURN_MS, botMs: BOT_MS, onChange: (x) => { reportMatch(x); rankMatch(x); } });
+  r.onReportLog = onReportLog; rooms.set(r.code, r); Object.assign(r, opts || {}); return r;
+}
+function seat(r, q) {
+  const prof = { acct: q.k ? accounts[q.k].u : null, av: q.av || (q.k && accounts[q.k].av) || null };
+  const res = r.join(q.conn, q.name, null, prof); if (res.err) return false;
+  q.conn.setRoom(r); q.conn.send({ t: 'joined', code: r.code, secret: res.player.secret, ice: ICE, matched: true }); r.sendAvs(q.conn); return true;
+}
+function qTick() {
+  const now = Date.now();
+  for (let i = 0; i < queue.length; i++) for (let j = i + 1; j < queue.length; j++) {
+    const A = queue[i], B = queue[j]; if (!A || !B) continue;
+    if (A.k && A.k === B.k) continue;
+    const wait = (now - Math.min(A.ts, B.ts)) / 1000, ra = A.k ? accounts[A.k].rating : 1000, rb = B.k ? accounts[B.k].rating : 1000;
+    if (Math.abs(ra - rb) > 150 + 60 * wait) continue;
+    if (A.k && B.k && (accounts[A.k].blocked.includes(B.k) || accounts[B.k].blocked.includes(A.k))) continue;
+    const ranked = !!(A.k && B.k && A.ip !== B.ip);
+    queue.splice(j, 1); queue.splice(i, 1);
+    const r = newRoom({ ranked });
+    seat(r, A); seat(r, B); r.broadcast(); r.schedule();
+    A.conn.send({ t: 'matched', ranked }); B.conn.send({ t: 'matched', ranked });
+    setTimeout(() => { if (r.phase === 'lobby' && r.players.length >= 2) { r.handle(A.conn, { t: 'start' }); } }, 3500);
+    i = -1; break;
+  }
+  for (let i = queue.length - 1; i >= 0; i--) {
+    const q = queue[i]; if (now - q.ts < 15000) continue;
+    queue.splice(i, 1);
+    const r = newRoom({ ranked: false });
+    if (seat(r, q)) { r.broadcast(); q.conn.send({ t: 'matched', ranked: false, bots: true }); r.handle(q.conn, { t: 'addBot' }); r.handle(q.conn, { t: 'addBot' }); r.handle(q.conn, { t: 'addBot' }); setTimeout(() => { if (r.phase === 'lobby') r.handle(q.conn, { t: 'start' }); }, 2500); }
+  }
+}
+setInterval(qTick, 1000);
+
+if (process.env.LUDO_TEST) global.__t = { rankMatch, accounts, rankPair };
+const SOC = new Set(['hello', 'me', 'fadd', 'facc', 'fdec', 'frem', 'fblock', 'funblock', 'invite', 'daily', 'qm', 'qcancel', 'lb']);
+function handleSocial(conn, m, ip) {
+  if (!SOC.has(m.t)) return false;
+  const out = (o) => conn.send(Object.assign({ t: m.t + 'res' }, o));
+  const a0 = readToken(m.token) && accounts[key(readToken(m.token))];
+  if (m.t === 'qm') {
+    qRemove(conn);
+    const k = a0 ? key(a0.u) : null;
+    if (queue.length > 500) return out({ err: 'busy' }) || true;
+    queue.push({ conn, k, name: String(m.name || 'Player').slice(0, 14), ts: Date.now(), ip, av: validAvatar(m.av) });
+    conn.send({ t: 'qmres', ok: true, ranked: !!k }); return true;
+  }
+  if (m.t === 'qcancel') { qRemove(conn); out({ ok: true }); return true; }
+  if (m.t === 'lb') { const rows = leaderboard(); out({ rows, me: a0 ? rows.findIndex(r => r.u === a0.u) + 1 : 0 }); return true; }
+  if (!a0) { out({ err: 'badtoken' }); return true; }
+  const a = ensure(a0), k = key(a.u);
+  if (m.t === 'hello') {
+    if (conn.key && conn.key !== k) { const s = online.get(conn.key); if (s) s.delete(conn); }
+    conn.key = k; if (!online.has(k)) online.set(k, new Set());
+    const was = online.get(k).size > 0; online.get(k).add(conn);
+    if (!was) pushPresence(a, true);
+    conn.send(mePayload(a)); return true;
+  }
+  if (m.t === 'me') { conn.send(mePayload(a)); return true; }
+  if (rated(k, 25, 60000)) { out({ err: 'rate' }); return true; }
+  const lookup = (x) => { x = String(x || '').trim(); if (!x) return null; const up = x.toUpperCase(); if (/^[A-Z2-9]{6}$/.test(up) && codeIndex.has(up)) return codeIndex.get(up); return accounts[key(x)] ? key(x) : null; };
+  const rm = (arr, x) => { const i = arr.indexOf(x); if (i >= 0) arr.splice(i, 1); };
+  if (m.t === 'fadd') {
+    const t = lookup(m.to); if (!t) return out({ err: 'nouser' }) || true;
+    if (t === k) return out({ err: 'self' }) || true;
+    const b = ensure(accounts[t]);
+    if (b.blocked.includes(k) || a.blocked.includes(t)) return out({ err: 'blocked' }) || true;
+    if (a.friends.includes(t)) return out({ err: 'already' }) || true;
+    if (a.friends.length >= 100 || b.friends.length >= 100) return out({ err: 'limit' }) || true;
+    if (a.outReq.length >= 30) return out({ err: 'limit' }) || true;
+    if (a.inReq.includes(t)) { rm(a.inReq, t); rm(b.outReq, k); a.friends.push(t); b.friends.push(k); }
+    else if (!a.outReq.includes(t)) { a.outReq.push(t); b.inReq.push(k); if (b.inReq.length > 50) b.inReq.shift(); }
+    checkAch(k); checkAch(t); saveAcct(k); saveAcct(t); pushMe(k); pushMe(t); out({ ok: true, u: b.u }); return true;
+  }
+  const other = m.u ? key(String(m.u)) : null;
+  if (m.t === 'facc') {
+    if (!other || !a.inReq.includes(other) || !accounts[other]) return out({ err: 'none' }) || true;
+    const b = ensure(accounts[other]); rm(a.inReq, other); rm(b.outReq, k);
+    if (!a.friends.includes(other)) a.friends.push(other); if (!b.friends.includes(k)) b.friends.push(k);
+    checkAch(k); checkAch(other); saveAcct(k); saveAcct(other); pushMe(k); pushMe(other); out({ ok: true }); return true;
+  }
+  if (m.t === 'fdec') { if (other && accounts[other]) { rm(a.inReq, other); rm(accounts[other].outReq || [], k); saveAcct(k); saveAcct(other); pushMe(other); } pushMe(k); out({ ok: true }); return true; }
+  if (m.t === 'frem') { if (other && accounts[other]) { const b = ensure(accounts[other]); rm(a.friends, other); rm(b.friends, k); saveAcct(k); saveAcct(other); pushMe(other); } pushMe(k); out({ ok: true }); return true; }
+  if (m.t === 'fblock') {
+    if (!other || !accounts[other] || other === k) return out({ err: 'none' }) || true;
+    const b = ensure(accounts[other]); [a.friends, a.inReq, a.outReq].forEach(l => rm(l, other)); [b.friends, b.inReq, b.outReq].forEach(l => rm(l, k));
+    if (!a.blocked.includes(other)) a.blocked.push(other);
+    saveAcct(k); saveAcct(other); pushMe(k); pushMe(other); out({ ok: true }); return true;
+  }
+  if (m.t === 'funblock') { rm(a.blocked, other); saveAcct(k); pushMe(k); out({ ok: true }); return true; }
+  if (m.t === 'invite') {
+    const t = other; if (!t || !accounts[t] || !a.friends.includes(t)) return out({ err: 'notfriend' }) || true;
+    if (rated(k + ':inv', 8, 60000)) return out({ err: 'rate' }) || true;
+    const r = rooms.get(String(m.code || '').toUpperCase());
+    if (!r || r.phase !== 'lobby' || !r.players.some(p => p.acct && key(p.acct) === k)) return out({ err: 'noroom' }) || true;
+    if (!isOn(t)) return out({ err: 'offline' }) || true;
+    sendKey(t, { t: 'invite', from: a.u, av: a.av || null, code: r.code });
+    out({ ok: true }); return true;
+  }
+  if (m.t === 'daily') {
+    if (a.lastDay === today()) return out({ err: 'claimed' }) || true;
+    a.streak = a.lastDay === yesterday() ? a.streak + 1 : 1; a.lastDay = today();
+    const gain = 20 + Math.min(a.streak, 7) * 5; a.xp += gain;
+    checkAch(k); saveAcct(k); pushMe(k); out({ ok: true, gain, streak: a.streak }); return true;
+  }
+  return true;
+}
+
 wss.on('connection', (ws, req) => {
   const ip = String((req.headers['x-forwarded-for'] || req.socket.remoteAddress || '')).split(',')[0].trim();
-  const conn = { send: (o) => { if (ws.readyState === 1) ws.send(JSON.stringify(o)); }, close: () => ws.close() };
   let room = null;
+  const conn = { send: (o) => { if (ws.readyState === 1) ws.send(JSON.stringify(o)); }, close: () => ws.close(), setRoom: (r) => { room = r; } };
   ws.isAlive = true;
   ws.on('pong', () => { ws.isAlive = true; });
   let last = 0, burst = 0;
@@ -164,15 +426,25 @@ wss.on('connection', (ws, req) => {
     if (!isRtc) { if (now - last < 1000) burst++; else burst = 0; last = now; if (burst > 20) return; }
     let m; try { m = JSON.parse(raw.toString()); } catch (e) { return; }
     if (!m || typeof m.t !== 'string') return;
-    if (raw.length > 2000 && !(m.t === 'create' || m.t === 'join' || m.t === 'register' || m.t === 'setavatar' || m.t === 'rtc')) return;
+    if (raw.length > 2000 && !(m.t === 'google' || m.t === 'create' || m.t === 'join' || m.t === 'register' || m.t === 'setavatar' || m.t === 'rtc')) return;
 
+    if (m.t === 'google') {
+      if (authLimited(ip)) return conn.send({ t: 'auth', op: 'google', err: 'rate' });
+      googleVerify(m.credential).then((j) => {
+        if (!j) return conn.send({ t: 'auth', op: 'google', err: 'google' });
+        if (!Object.keys(accounts).some((k) => accounts[k].gsub === j.sub) && Object.keys(accounts).length >= MAX_ACCOUNTS) return conn.send({ t: 'auth', op: 'google', err: 'full' });
+        const a = googleAccount(j); if (!a) return conn.send({ t: 'auth', op: 'google', err: 'google' });
+        conn.send({ t: 'auth', op: 'google', ok: true, user: a.u, token: mkToken(a.u), av: a.av || null });
+      });
+      return;
+    }
     if (m.t === 'register' || m.t === 'login' || m.t === 'setavatar') {
       const out = (o) => conn.send(Object.assign({ t: 'auth', op: m.t }, o));
       if (authLimited(ip)) return out({ err: 'rate' });
       if (m.t === 'setavatar') {
         const u = readToken(m.token); if (!u) return out({ err: 'badtoken' });
         const av = m.av === '' ? null : validAvatar(m.av); if (m.av && !av) return out({ err: 'badavatar' });
-        if (accounts[key(u)]) { accounts[key(u)].av = av; saveAccounts(); }
+        if (accounts[key(u)]) { accounts[key(u)].av = av; saveAcct(key(u)); }
         return out({ ok: true, user: u, av });
       }
       const u = String(m.user || '').trim(), pw = String(m.pass || '');
@@ -183,7 +455,7 @@ wss.on('connection', (ws, req) => {
         if (a) return out({ err: 'taken' });
         if (Object.keys(accounts).length >= MAX_ACCOUNTS) return out({ err: 'full' });
         const salt = crypto.randomBytes(16).toString('hex'), av = validAvatar(m.av);
-        accounts[key(u)] = { u, salt, h: hashPw(pw, salt), av, created: Date.now() }; saveAccounts();
+        accounts[key(u)] = { u, salt, h: hashPw(pw, salt), av, created: Date.now() }; ensure(accounts[key(u)]); saveAcct(key(u));
         return out({ ok: true, user: u, token: mkToken(u), av });
       }
       if (!a) return out({ err: 'nouser' });
@@ -192,13 +464,13 @@ wss.on('connection', (ws, req) => {
       return out({ ok: true, user: a.u, token: mkToken(a.u), av: a.av || null });
     }
 
+    if (handleSocial(conn, m, ip)) return;
+
     if (m.t === 'create' || m.t === 'join' || m.t === 'resume') {
       if (room) return;
       let r, res;
       if (m.t === 'create') {
-        r = new Room(newCode(), { turnMs: TURN_MS, botMs: BOT_MS, onChange: reportMatch });
-        r.onReportLog = onReportLog;
-        rooms.set(r.code, r);
+        r = newRoom({});
         res = r.join(conn, m.name, verifyTicket(m.ticket), profile(m));
       } else {
         r = rooms.get(String(m.code || '').toUpperCase().trim());
@@ -217,7 +489,11 @@ wss.on('connection', (ws, req) => {
       if (m.t === 'leave' || m.t === 'kicked') room = null;
     }
   });
-  ws.on('close', () => { if (room) room.disconnect(conn); });
+  ws.on('close', () => {
+    qRemove(conn);
+    if (conn.key) { const st = online.get(conn.key); if (st) { st.delete(conn); if (!st.size && accounts[conn.key]) pushPresence(accounts[conn.key], false); } }
+    if (room) room.disconnect(conn);
+  });
 });
 
 setInterval(() => { wss.clients.forEach(ws => { if (!ws.isAlive) return ws.terminate(); ws.isAlive = false; ws.ping(); }); }, 20000);
@@ -226,4 +502,4 @@ setInterval(() => {
   for (const [c, r] of rooms) if (r.isEmpty() && now - r.touched > 15 * 60 * 1000) { r.destroy(); rooms.delete(c); }
 }, 60000);
 
-server.listen(PORT, () => console.log('Ludo server on :' + PORT));
+Promise.race([loadAccounts(), new Promise(r => setTimeout(r, 9000))]).then(() => { Object.keys(accounts).forEach(k => ensure(accounts[k])); server.listen(PORT, () => console.log('Ludo server on :' + PORT)); });

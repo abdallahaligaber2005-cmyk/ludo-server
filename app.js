@@ -43,6 +43,7 @@
       accountHint: 'اسم المستخدم 3 إلى 14 حرف أو رقم. كلمة السر 4 حروف على الأقل. اللعب بدون حساب متاح كضيف.',
       userPh: 'اسم المستخدم', passPh: 'كلمة السر', guest: 'ضيف', guestSub: 'سجّل أو أنشئ حساب', signedAs: 'مسجّل باسم', tapProfile: 'اضغط لتغيير الصورة',
       settings: 'الإعدادات', theme: 'الثيم', scheme: 'ألوان الأحجار', looks: 'الشكل', on3d: 'ثلاثي الأبعاد', off3d: 'عادي (أخف)', mode: 'الوضع', dark: 'داكن', light: 'فاتح', language: 'اللغة', soundL: 'الصوت', on: 'شغال', off: 'مقفول',
+      musicL: 'النشيد الخلفي', musOn: 'شغال', musOff: 'مقفول', musVol: 'مستوى الصوت',
       chat: 'الدردشة', send: 'إرسال', report: 'إبلاغ', cancel: 'إلغاء', mute: 'كتم', unmute: 'إلغاء الكتم', chatPh: 'اكتب رسالة…', muted: 'تم كتمك مؤقتًا', slow: 'براحة شوية، رسائل كتير', reported: 'تم الإبلاغ، شكرًا', muteDone: 'تم الكتم', unmuteDone: 'تم إلغاء الكتم',
       taken: 'اسم المستخدم محجوز', wrongpass: 'كلمة السر غلط', nouser: 'الحساب غير موجود', badname: 'اسم غير صالح (3-14 حرف/رقم)', badpass: 'كلمة السر قصيرة (4 على الأقل)', rate: 'محاولات كتير، استنى شوية', badavatar: 'الصورة غير صالحة', loggedIn: 'تم تسجيل الدخول', created: 'تم إنشاء الحساب', waking: 'السيرفر بيصحى، ممكن ياخد حوالي نص دقيقة…', mic: 'مايك', micOn: 'الصوت شغال', micMuted: 'المايك مقفول', micOff: 'إنهاء الصوت', micDenied: 'لازم تسمح بالمايك من الإعدادات', micNone: 'الصوت مش مدعوم على الجهاز ده', voiceJoin: 'دخلت الدردشة الصوتية', voicePlayerMute: 'كتم صوته', voicePlayerUnmute: 'فتح صوته', iosHint: 'علشان تثبت اللعبة: اضغط زر المشاركة ثم «إضافة إلى الشاشة الرئيسية»', installHint: 'ثبّت اللعبة', hintClose: 'تمام', th_classic: 'كلاسيك', th_neon: 'نيون', th_wood: 'خشب', th_ocean: 'محيط', th_candy: 'حلوى', sc_classic: 'كلاسيك', sc_pastel: 'باستيل', sc_vivid: 'ساطع', sc_cb: 'واضح للألوان'
     },
@@ -71,6 +72,7 @@
       accountHint: 'Username: 3 to 14 letters or digits. Password: 4+ characters. You can also play as a guest.',
       userPh: 'Username', passPh: 'Password', guest: 'Guest', guestSub: 'Sign in or create an account', signedAs: 'Signed in as', tapProfile: 'Tap to change picture',
       settings: 'Settings', theme: 'Theme', scheme: 'Token colors', looks: 'Look', on3d: '3D', off3d: 'Flat (lighter)', mode: 'Mode', dark: 'Dark', light: 'Light', language: 'Language', soundL: 'Sound', on: 'On', off: 'Off',
+      musicL: 'Background nasheed', musOn: 'On', musOff: 'Off', musVol: 'Volume',
       chat: 'Chat', send: 'Send', report: 'Report', cancel: 'Cancel', mute: 'Mute', unmute: 'Unmute', chatPh: 'Type a message…', muted: 'You are muted for a while', slow: 'Slow down, too many messages', reported: 'Reported, thanks', muteDone: 'Muted', unmuteDone: 'Unmuted',
       taken: 'Username already taken', wrongpass: 'Wrong password', nouser: 'Account not found', badname: 'Invalid name (3-14 letters/digits)', badpass: 'Password too short (min 4)', rate: 'Too many tries, wait a bit', badavatar: 'Invalid image', loggedIn: 'Signed in', created: 'Account created', waking: 'Server is waking up, this can take about 30 seconds…', mic: 'Mic', micOn: 'Voice on', micMuted: 'Mic muted', micOff: 'Leave voice', micDenied: 'Allow the microphone in settings', micNone: 'Voice is not supported on this device', voiceJoin: 'Joined voice chat', voicePlayerMute: 'Muted their voice', voicePlayerUnmute: 'Unmuted their voice', iosHint: 'To install: tap Share, then Add to Home Screen', installHint: 'Install the game', hintClose: 'OK', th_classic: 'Classic', th_neon: 'Neon', th_wood: 'Wood', th_ocean: 'Ocean', th_candy: 'Candy', sc_classic: 'Classic', sc_pastel: 'Pastel', sc_vivid: 'Vivid', sc_cb: 'Colorblind'
     }
@@ -190,7 +192,7 @@
   }
 
   /* ---------- screens ---------- */
-  var screens = ['home', 'bots', 'lobby', 'game', 'profile', 'settings', 'friends', 'lb', 'auth', 'online'];
+  var screens = ['home', 'bots', 'lobby', 'game', 'profile', 'settings', 'friends', 'lb', 'auth', 'online', 'ranked', 'friendly'];
   function show(n) { screens.forEach(function (s) { $('s-' + s).classList.toggle('hidden', s !== n); }); S.screen = n; if (n === 'home' && typeof fetchLive === 'function') fetchLive(); var ph = $('pwahint'); if (ph) ph.classList.toggle('ing', n !== 'home'); if (n === 'lobby' || n === 'game') updateChatBtns(); if (n === 'profile') { renderProfile(); renderStats(); if (acct()) Soc.send({ t: 'me' }); } }
 
   /* ---------- state ---------- */
@@ -268,6 +270,7 @@
     if (m.t === 'joined') {
       if (S.net) S.net.resend = null;
       S.session = { code: m.code, secret: m.secret };
+      if (S.invAfterJoin) { Soc.send({ t: 'invite', u: S.invAfterJoin, code: m.code }); S.invAfterJoin = null; }
       if (m.ice && m.ice.length) V.ice = m.ice;
       if (V.on) { for (var pk in V.peers) closePeer(pk); sendNet({ t: 'vjoin' }); }
       if (S.mode === 'online') set('session', JSON.stringify({ code: m.code, secret: m.secret, server: S.net && S.net.url }));
@@ -725,6 +728,12 @@
       d.children[0].insertBefore(avNode(s.players[i].av, pname(s, i), 'av'), d.children[0].firstChild);
       d.children[0].lastChild.textContent = pname(s, i); d.children[2].innerHTML = [0,1,2,3].map(function (k) { return '<i' + (k < fin ? ' class="on"' : '') + '></i>'; }).join('');
       d.setAttribute('data-p', i); d.setAttribute('data-c', color);
+      if (g.teams) {
+        var tg = document.createElement('span'); tg.className = 'ttag';
+        tg.textContent = (i % 2 === 0) ? t('teamA') : t('teamB');
+        if (i !== s.you && i % 2 === s.you % 2) { d.classList.add('mate'); tg.textContent += ' 🤝'; }
+        d.children[0].appendChild(tg);
+      }
       if (s.players[i].v) { var vo = document.createElement('span'); vo.className = 'vo' + (V.pm[i] ? ' pm' : ''); vo.innerHTML = V.pm[i] ? ICON.micx : ICON.mic; d.appendChild(vo); if (i !== s.you) { d.classList.add('vtap'); d.onclick = (function (k) { return function () { togglePlayerMute(k); }; })(i); } }
       ch.appendChild(d);
     }
@@ -759,10 +768,12 @@
 
   function showResult(s) {
     var g = s.game;
-    $('r-title').textContent = (pname(s, g.winners[0])) + ' — ' + t('winner');
+    var teamWin = g.teams && (g.winners[0] % 2) === (s.you % 2);
+    $('r-title').textContent = g.teams ? (teamWin ? t('teamWin') : t('teamLose')) : (pname(s, g.winners[0])) + ' — ' + t('winner');
     var l = $('r-list'); l.innerHTML = '';
     g.winners.forEach(function (pi, rank) {
       var d = document.createElement('div'); d.className = 'rrow'; d.style.setProperty('--cc', COLORS[g.colors[pi]]);
+      if (g.teams) { var tg2 = document.createElement('span'); tg2.className = 'ttag'; tg2.textContent = (pi % 2 === 0 ? t('teamA') : t('teamB')); d.appendChild(tg2); }
       d.innerHTML = '<div class="rk"></div><div class="nm"></div>';
       d.children[0].textContent = rank + 1; d.children[1].textContent = pname(s, pi) + (pi === s.you ? ' ' + t('you2') : '');
       l.appendChild(d);
@@ -851,6 +862,20 @@
       ws.onerror = function () { if (!done) { done = true; clearTimeout(to); st.textContent = t('srvBad'); } };
     } catch (e) { st.textContent = t('srvBad'); }
   }
+
+  /* ---------- background nasheed (self-synthesized loop, no external recordings) ---------- */
+  var MUS = { a: null };
+  function musVol() { var v = parseFloat(get('musicvol', '0.22')); return isNaN(v) ? 0.22 : Math.max(0, Math.min(1, v)); }
+  function musApply() {
+    if (!MUS.a) { MUS.a = new Audio('nasheed.ogg'); MUS.a.loop = true; MUS.a.preload = 'auto'; }
+    MUS.a.volume = musVol();
+    if (get('music', '1') === '1') { var p = MUS.a.play(); if (p && p.catch) p.catch(function () {}); }
+    else MUS.a.pause();
+  }
+  document.addEventListener('pointerdown', function bootMusic() {
+    document.removeEventListener('pointerdown', bootMusic);
+    if (get('music', '1') === '1') musApply();
+  }, false);
 
   /* ---------- profile / accounts ---------- */
   var EMO = ['🦁', '🐯', '🦊', '🐼', '🐸', '🦄', '🐙', '🦅', '🐲', '👑', '🚀', '⚡', '🔥', '🎯', '🧠', '😎', '🤠', '👻'];
@@ -1032,6 +1057,8 @@
     seg('set-mode', theme, function (v) { theme = v; set('theme', v); applySettings(); });
     seg('set-lang', lang, function (v) { lang = v; set('lang', v); applySettings(); });
     seg('set-snd', sound ? '1' : '0', function (v) { sound = v === '1'; set('sound', v); applySettings(); });
+    seg('set-music', get('music', '1'), function (v) { set('music', v); musApply(); });
+    var mv = $('set-vol'); if (mv) { mv.value = Math.round(musVol() * 100); mv.oninput = function () { set('musicvol', mv.value / 100); musApply(); }; }
   }
 
   /* ---------- chat + reactions ---------- */
@@ -1043,6 +1070,13 @@
       var el = $(id); if (!el) return; el.innerHTML = '';
       EMOJI.forEach(function (e, i) { var b = document.createElement('button'); b.textContent = e; b.onclick = function () { sendNet({ t: 'react', e: i }); }; el.appendChild(b); });
     });
+    var ph = $('cphr'); if (ph) { ph.innerHTML = '';
+      (I[lang].phrList || []).forEach(function (txt) {
+        var b = document.createElement('button'); b.className = 'phr'; b.textContent = txt;
+        b.onclick = function () { sendNet({ t: 'chat', text: txt }); };
+        ph.appendChild(b);
+      });
+    }
   }
   function chatOpen() { return !$('chat').classList.contains('hidden'); }
   function openChat() { S.unread = 0; updateChatBtns(); $('chat').classList.remove('hidden'); renderChat(); }
@@ -1113,7 +1147,11 @@
     yourRank: 'ترتيبك', requestSent: 'اتبعت طلب الصداقة', friendAdded: 'بقيتوا أصدقاء', inviteSent: 'اتبعت الدعوة', copiedCode: 'اتنسخ الكود', signInFirst: 'سجّل دخول الأول',
     f_nouser: 'مفيش لاعب بالاسم ده', f_self: 'دي حسابك', f_blocked: 'مش ممكن', f_already: 'أصدقاء بالفعل', f_limit: 'وصلت للحد الأقصى', f_rate: 'براحة شوية، حاول بعد دقيقة', f_notfriend: 'مش صديق', f_noroom: 'الغرفة مش متاحة', f_offline: 'الصديق أوف لاين', f_badtoken: 'سجّل دخول تاني', f_claimed: 'استلمت هدية النهارده',
     tier_bronze: 'برونز', tier_silver: 'فضة', tier_gold: 'ذهب', tier_platinum: 'بلاتين', tier_diamond: 'دايموند', tier_master: 'ماستر',
+    rankedPlay: 'العب تصنيفي', rankedSub: 'ماتشات مصنّفة ضد لاعبين حقيقيين', rankedModes: 'اختار المود', m1v1: 'واحد ضد واحد', m1v1Sub: 'ماتش سريع 1v1', m2v2: 'فريقين 2 ضد 2', m2v2Sub: 'انت وشريكك ضد فريق', mFfa: '٤ لاعبين', mFfaSub: 'كل واحد لنفسه',
+    friendlyPlay: 'العب مع أصحابك', friendlySub: 'غرفة خاصة بكود', friendlyHero: 'اعمل غرفة وابعت الكود، أو ادخل بكود صاحبك', createRoomHint: 'هتعمل غرفة خاصة وتاخد كود تبعته لصحابك', joinFriends: 'ادخل بكود أو ادعُ صديق',
+    nextTier: 'نقطة للمستوى الجاي', maxTier: 'أعلى مستوى! 👑', teamA: 'فريق ١', teamB: 'فريق ٢', teamWin: 'فريقك كسب! 🏆', teamLose: 'فريقك خسر', rankedGames: 'ماتش تصنيفي', signInRanked: 'سجّل دخول عشان ماتشاتك تتحسب في الترتيب',
     ach_firstWin: 'أول فوز', ach_wins10: '١٠ انتصارات', ach_games25: '٢٥ ماتش', ach_streak3: '٣ أيام متتالية', ach_streak7: 'أسبوع متواصل', ach_friend1: 'أول صديق', ach_gold: 'وصلت للذهب',
+      phrList: ['برافو! 👏', 'حظ أوفر المرة الجاية 🍀', 'ههههه 😂', 'يلا بينا 🎲', 'ما شاء الله 🔥', 'مبروك 🏆', 'لا دي حرامية 😅', 'دورك بقى ⏳'],
     gotXp: 'مكسب', ratingNow: 'التصنيف', unranked: 'ماتش ودّي (من غير تصنيف)', achUnlocked: 'إنجاز جديد'
   };
   var EN5 = {
@@ -1127,7 +1165,11 @@
     yourRank: 'Your rank', requestSent: 'Friend request sent', friendAdded: 'You are friends now', inviteSent: 'Invite sent', copiedCode: 'Code copied', signInFirst: 'Sign in first',
     f_nouser: 'No player with that name', f_self: 'That is you', f_blocked: 'Not possible', f_already: 'Already friends', f_limit: 'Limit reached', f_rate: 'Slow down, try again in a minute', f_notfriend: 'Not a friend', f_noroom: 'Room not available', f_offline: 'Friend is offline', f_badtoken: 'Please sign in again', f_claimed: 'Already claimed today',
     tier_bronze: 'Bronze', tier_silver: 'Silver', tier_gold: 'Gold', tier_platinum: 'Platinum', tier_diamond: 'Diamond', tier_master: 'Master',
+    rankedPlay: 'Ranked', rankedSub: 'Rated matches vs real players', rankedModes: 'Pick a mode', m1v1: '1 vs 1', m1v1Sub: 'Quick duel', m2v2: '2 vs 2 teams', m2v2Sub: 'You and a partner vs a team', mFfa: '4 players', mFfaSub: 'Free-for-all',
+    friendlyPlay: 'Play with friends', friendlySub: 'Private room with a code', friendlyHero: 'Create a room and share the code, or join with a code', createRoomHint: 'Creates a private room and gives you a code to share', joinFriends: 'Join with a code or invite a friend',
+    nextTier: 'points to the next tier', maxTier: 'Top tier! 👑', teamA: 'Team 1', teamB: 'Team 2', teamWin: 'Your team wins! 🏆', teamLose: 'Your team lost', rankedGames: 'ranked matches', signInRanked: 'Sign in so your matches count in the ranking',
     ach_firstWin: 'First win', ach_wins10: '10 wins', ach_games25: '25 matches', ach_streak3: '3 day streak', ach_streak7: '7 day streak', ach_friend1: 'First friend', ach_gold: 'Reached Gold',
+      phrList: ['Nice! 👏', 'Good luck 🍀', '😂😂', "Let's go 🎲", 'Well played 🔥', 'GG 🏆', 'So close 😅', 'Your turn ⏳'],
     gotXp: 'Earned', ratingNow: 'Rating', unranked: 'Friendly match (unranked)', achUnlocked: 'Achievement unlocked'
   };
   Object.keys(AR5).forEach(function (k) { I.ar[k] = AR5[k]; }); Object.keys(EN5).forEach(function (k) { I.en[k] = EN5[k]; });
@@ -1167,6 +1209,10 @@
   function renderHomeCard() {
     var p = Soc.me, ac = acct();
     var rb = $('rankbadge'), xb = $('xpbar'), db = $('b-daily');
+    if ($('rk-myrank')) $('rk-myrank').textContent = p ? p.rating : '·';
+    paintRankChips();
+    if (S.screen === 'ranked') renderRanked();
+    if (S.screen === 'friendly') renderFriendlyList();
     if (!rb) return;
     if (!ac || !p) { rb.classList.add('hidden'); xb.classList.add('hidden'); db.classList.add('hidden'); $('acctsub').textContent = ac ? t('tapProfile') : t('guestSub'); updateBadge(); return; }
     rb.classList.remove('hidden'); xb.classList.remove('hidden');
@@ -1249,6 +1295,78 @@
     });
     $('lb-empty').classList.toggle('hidden', !!(m.rows && m.rows.length));
     $('lb-me').textContent = m.me ? t('yourRank') + ': #' + m.me : (acct() ? '' : t('guestRank'));
+  }
+  /* ---------- v1.9: ranked lobby + friendly rooms ---------- */
+  var TIERS_L = [[1800, 'master'], [1600, 'diamond'], [1400, 'platinum'], [1200, 'gold'], [1000, 'silver'], [0, 'bronze']];
+  function startQueue(mode) {
+    queueUi(true);
+    var mkey = mode === '2v2' ? 'm2v2' : mode === 'ffa4' ? 'mFfa' : 'm1v1';
+    $('qm-title').textContent = t(mkey);
+    $('qm-sub').textContent = t('searching') + ' · ' + (acct() ? t('searchingSub') : t('searchingSub') + '\n' + t('guestRank'));
+    S.lastRes = null; startOnline({ t: 'qm', mode: mode });
+  }
+  function openRanked() {
+    Soc.start(); Soc.send({ t: 'me' });
+    show('ranked'); renderRanked();
+  }
+  function renderRanked() {
+    var p = Soc.me, ac = acct();
+    var guest = $('rk-guest');
+    if (!ac || !p) {
+      $('rk-tiername').textContent = t('rankedPlay');
+      $('rk-tiericon').textContent = '🏅';
+      $('rk-rating').textContent = '—';
+      $('rk-next').textContent = ' ';
+      $('rk-fill').style.width = '0';
+      $('rk-stats').innerHTML = '';
+      guest.textContent = t('signInRanked');
+      return;
+    }
+    guest.textContent = '';
+    $('rk-tiername').textContent = t('tier_' + p.tier);
+    $('rk-tiericon').textContent = TIER_ICON[p.tier] || '🏅';
+    $('rk-rating').textContent = p.rating;
+    var next = null;
+    for (var i = 0; i < TIERS_L.length; i++) if (p.rating < TIERS_L[i][0]) next = TIERS_L[i];
+    if (next) {
+      var ni = TIERS_L.indexOf(next), base = TIERS_L[ni + 1] ? TIERS_L[ni + 1][0] : 0;
+      $('rk-fill').style.width = Math.max(0, Math.min(100, (p.rating - base) / (next[0] - base) * 100)) + '%';
+      $('rk-next').textContent = (next[0] - p.rating) + ' ' + t('nextTier') + ' ' + (TIER_ICON[next[1]] || '') + ' ' + t('tier_' + next[1]);
+    } else { $('rk-fill').style.width = '100%'; $('rk-next').textContent = t('maxTier'); }
+    var st = $('rk-stats'); st.innerHTML = '';
+    [[p.rgames || 0, 'rankedGames'], [p.wins || 0, 'wins'], [(p.winPct || 0) + '%', 'winPct']].forEach(function (x) {
+      var d = document.createElement('div'); d.innerHTML = '<b></b><small></small>';
+      d.firstChild.textContent = x[0]; d.lastChild.textContent = t(x[1]); st.appendChild(d);
+    });
+  }
+  function paintRankChips() {
+    var p = Soc.me, c = $('rc-on'); if (!c) return;
+    if (!p) { c.classList.add('hidden'); return; }
+    c.classList.remove('hidden');
+    c.innerHTML = (TIER_ICON[p.tier] || '🏅') + ' <b>' + p.rating + '</b>';
+  }
+  function openFriendly() {
+    Soc.start(); if (acct()) Soc.send({ t: 'me' });
+    show('friendly'); renderFriendlyList();
+  }
+  function renderFriendlyList() {
+    var l = $('fr2-list'); if (!l) return; l.innerHTML = '';
+    var ac = acct();
+    if (!ac) { $('fr2-empty').textContent = t('signInFirst'); $('fr2-empty').classList.remove('hidden'); return; }
+    var fs = Soc.friends.slice().sort(function (a, b) { return (b.on ? 1 : 0) - (a.on ? 1 : 0) || a.u.localeCompare(b.u); });
+    $('fr2-empty').textContent = t('noFriends');
+    $('fr2-empty').classList.toggle('hidden', !!fs.length);
+    fs.forEach(function (f) {
+      var d = document.createElement('div'); d.className = 'prow fr';
+      d.appendChild(avNode(null, f.u, 'av', f.av || ''));
+      var nm = document.createElement('div'); nm.className = 'nm'; nm.innerHTML = '<b></b><small></small>';
+      nm.children[0].textContent = f.u;
+      nm.children[1].textContent = TIER_ICON[f.tier] + ' ' + f.rating + ' · ' + (f.on ? t('online') : t('offline')); d.appendChild(nm);
+      var b = document.createElement('button'); b.className = 'btn small primary'; b.textContent = t('invite');
+      b.onclick = function () { S.invAfterJoin = f.u; S.lastRes = null; startOnline({ t: 'create' }); };
+      d.appendChild(b);
+      l.appendChild(d);
+    });
   }
   function openLb(kind) {
     kind = kind || S.lbKind || 'global'; S.lbKind = kind;
@@ -1470,7 +1588,7 @@
       if (!$('fpsheet').classList.contains('hidden')) { $('fpsheet').classList.add('hidden'); return true; }
       if (!$('qm').classList.contains('hidden')) { $('b-qm-cancel').onclick(); return true; }
       if (S.screen === 'friends') { $('b-fr-back').onclick(); return true; }
-      if (S.screen === 'lb' || S.screen === 'online') { show('home'); return true; }
+      if (S.screen === 'lb' || S.screen === 'online' || S.screen === 'ranked' || S.screen === 'friendly') { show('home'); return true; }
       if (S.screen === 'auth') return false;
       if (!$('pp').classList.contains('hidden')) { $('pp').classList.add('hidden'); return true; }
       if (S.screen === 'home') return false;
@@ -1478,7 +1596,7 @@
       leave(); return true;
     };
   }
-  window.__ludo = S; S.onState = onState; S.Soc = Soc; S.dbg = { renderLb: function (m) { renderLb(m); }, renderFriends: renderFriends, show: show };
+  window.__ludo = S; S.onState = onState; S.Soc = Soc; S.dbg = { renderLb: function (m) { renderLb(m); }, renderFriends: renderFriends, show: show, openRanked: openRanked, openFriendly: openFriendly, renderHomeCard: renderHomeCard, startQueue: startQueue };
 
   /* ---------- v1.6: boot, auth, online hub ---------- */
   function addI18n(o) { for (var l in o) for (var k in o[l]) I[l][k] = o[l][k]; }
@@ -1645,10 +1763,24 @@
   }
   function setLobbyInfo(s) {
     var el = $('l-info'); if (!el) return;
-    el.textContent = S.mode === 'local' ? '' : (s.ranked ? t('matchRanked') : t('roomPrivate') + ' · ' + t('matchFriendly'));
+    if (S.mode === 'local') { el.textContent = ''; return; }
+    var mk = s.matchMode === '2v2' ? 'm2v2' : s.matchMode === 'ffa4' ? 'mFfa' : s.matchMode === '1v1' ? 'm1v1' : null;
+    el.textContent = (mk ? t(mk) + ' · ' : '') + (s.ranked ? t('matchRanked') : t('roomPrivate') + ' · ' + t('matchFriendly'));
   }
   function initV16() {
-    $('b-qm').onclick = function () { queueUi(true); S.lastRes = null; startOnline({ t: 'qm' }); };
+    $('b-qm-1v1').onclick = function () { startQueue('1v1'); };
+    $('b-qm-2v2').onclick = function () { startQueue('2v2'); };
+    $('b-qm-ffa').onclick = function () { startQueue('ffa4'); };
+    $('b-ranked').onclick = function () { openRanked(); };
+    $('b-rk-back').onclick = function () { show('home'); };
+    $('b-rk-1v1').onclick = function () { startQueue('1v1'); };
+    $('b-rk-2v2').onclick = function () { startQueue('2v2'); };
+    $('b-rk-ffa').onclick = function () { startQueue('ffa4'); };
+    $('b-friendly').onclick = function () { openFriendly(); };
+    $('b-fr2-back').onclick = function () { show('home'); };
+    $('b-fr2-create').onclick = function () { S.lastRes = null; startOnline({ t: 'create' }); };
+    $('b-fr2-join').onclick = function () { var c = ($('fr2-code').value || '').trim().toUpperCase(); if (c.length !== 4) return toast(t('noroom')); S.lastRes = null; startOnline({ t: 'join', code: c }); };
+    $('fr2-code').oninput = function () { this.value = this.value.toUpperCase(); };
     $('b-on-back').onclick = function () { show('home'); };
     $('b-on-create').onclick = function () { S.lastRes = null; startOnline({ t: 'create' }); };
     $('b-on-join').onclick = function () { var c = ($('on-code').value || '').trim().toUpperCase(); if (c.length !== 4) return toast(t('noroom')); S.lastRes = null; startOnline({ t: 'join', code: c }); };

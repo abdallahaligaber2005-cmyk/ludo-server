@@ -748,3 +748,6 @@ input.vol{accent-color:#f7a91c}
   #bw{contain:layout paint}
   .plane{will-change:auto}
 }
+
+/* gear-sheet close button: readable on the paper card in every theme */
+#gsheet .btn.ghost{background:transparent!important;color:#3a2412!important;border:2px solid rgba(58,36,18,.45)!important;font-weight:800}

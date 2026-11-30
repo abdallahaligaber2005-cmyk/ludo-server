@@ -19,17 +19,40 @@
     return n || fallback;
   }
 
-  var BAD = /(fuck|shit|bitch|asshole|dick|cunt|porn|\u0643\u0633\u0645|\u0634\u0631\u0645\u0648\u0637|\u0645\u062a\u0646\u0627\u0643|\u0639\u0631\u0635|\u062e\u0648\u0644|\u0644\u0648\u0637\u064a|\u0627\u0628\u0646 \u0627\u0644\u0643\u0644\u0628|\u0642\u062d\u0628)/gi;
-  var REACTS = ['\uD83D\uDC4D', '\uD83D\uDE02', '\uD83D\uDE2E', '\uD83D\uDD25', '\uD83D\uDC4F', '\uD83D\uDE2D', '\u2764\uFE0F', '\uD83C\uDFB2'];
-  function cleanAvatar(a) {
-    if (typeof a !== 'string') return null;
-    if (/^e:\d{1,2}$/.test(a)) return a;
-    if (a.length <= 14000 && /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/=]+$/.test(a)) return a;
-    return null;
+  /* ---------- chat safety ---------- */
+  var REACTS = 8;
+  var BAD_LATIN = ['fuck', 'shit', 'bitch', 'cunt', 'whore', 'slut', 'bastard', 'faggot', 'nigg', 'pussy', 'asshole', 'motherfuck'];
+  var BAD_LATIN_EXACT = ['dick', 'ass', 'cock', 'sex'];
+  var BAD_AR = ['كسمك', 'كس', 'كسم', 'خول', 'شرموط', 'شرموطه', 'عرص', 'متناك', 'منيوك', 'زب', 'طيز', 'قحبه', 'ابن الكلب', 'ابن المتناكه', 'متناكه', 'ملعون', 'بنت الكلب', 'كلب', 'حمار', 'غبي'];
+  function normAr(s) {
+    return s.replace(/[\u064B-\u065F\u0670\u0640]/g, '').replace(/[أإآ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه');
   }
-  function cleanText(t) {
-    t = String(t == null ? '' : t).replace(/[\u0000-\u001f\u007f<>]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 120);
-    return t.replace(BAD, '***');
+  function normLatin(s) {
+    return s.toLowerCase().replace(/0/g, 'o').replace(/[1!|]/g, 'i').replace(/3/g, 'e').replace(/[4@]/g, 'a').replace(/[5$]/g, 's').replace(/[^a-z]/g, '').replace(/(.)\1+/g, '$1');
+  }
+  var BAD_AR_N = BAD_AR.map(normAr);
+  function badToken(tok) {
+    var a = normAr(tok).replace(/[^\u0621-\u064A]/g, '');
+    if (a && BAD_AR_N.indexOf(a) >= 0) return true;
+    var l = normLatin(tok);
+    if (l.length < 3) return false;
+    for (var i = 0; i < BAD_LATIN.length; i++) if (l.indexOf(BAD_LATIN[i].replace(/(.)\1+/g, '$1')) >= 0) return true;
+    return BAD_LATIN_EXACT.indexOf(l) >= 0;
+  }
+  function filterText(text) {
+    var parts = String(text).split(/(\s+)/), out = '';
+    for (var i = 0; i < parts.length; i++) out += (/^\s+$/.test(parts[i]) || !parts[i]) ? parts[i] : (badToken(parts[i]) ? '***' : parts[i]);
+    return out;
+  }
+  function cleanChat(t) {
+    t = String(t == null ? '' : t).replace(/[\u0000-\u001f\u007f<>]/g, ' ').replace(/\s+/g, ' ').trim();
+    return t.slice(0, 120);
+  }
+  function validAvatar(a) {
+    if (typeof a !== 'string' || !a) return null;
+    if (a.length <= 8 && a.indexOf('e:') === 0) return a;            // preset emoji avatar "e:🦁"
+    if (a.length <= 16000 && /^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(a)) return a;
+    return null;
   }
 
   function Room(code, opts) {
@@ -45,6 +68,9 @@
     this.turnEnds = 0;
     this.touched = Date.now();
     this.onChange = opts.onChange || null;
+    this.chat = [];
+    this.chatId = 0;
+    this.avSig = '';
   }
 
   Room.prototype.humans = function () { return this.players.filter(function (p) { return !p.bot; }); };
@@ -55,10 +81,13 @@
     return -1;
   };
 
-  Room.prototype.join = function (conn, name, userId, avatar) {
+  Room.prototype.join = function (conn, name, userId, prof) {
     if (this.phase !== 'lobby') return { err: 'started' };
     if (this.players.length >= MAX) return { err: 'full' };
-    var p = { name: cleanName(name, 'Player ' + (this.players.length + 1)), secret: rid(24), bot: false, conn: conn, userId: userId ? String(userId).slice(0, 64) : null, avatar: cleanAvatar(avatar), lastChat: 0, lastReact: 0, rosterSig: null };
+    prof = prof || {};
+    var av = validAvatar(prof.av);
+    var p = { name: cleanName(prof.acct || name, 'Player ' + (this.players.length + 1)), secret: rid(24), bot: false, conn: conn, userId: userId ? String(userId).slice(0, 64) : null,
+      acct: prof.acct || null, av: av, avId: av ? rid(6) : null, hits: [], rhits: [], reporters: {}, mutedUntil: 0 };
     this.players.push(p);
     this.touched = Date.now();
     return { player: p };
@@ -101,7 +130,7 @@
         if (this.phase !== 'lobby' || idx !== this.hostIdx()) return;
         if (this.players.length >= MAX) return this.err(conn, 'full');
         var n = this.players.filter(function (x) { return x.bot; }).length + 1;
-        this.players.push({ name: 'Bot ' + n, bot: true, conn: null });
+        this.players.push({ name: 'Bot ' + n, bot: true, conn: null, av: 'e:' + ['🤖', '👾', '🧠'][(n - 1) % 3], avId: 'bot' + ((n - 1) % 3) });
         break;
       case 'kick':
         if (this.phase !== 'lobby' || idx !== this.hostIdx()) return;
@@ -135,27 +164,14 @@
         this.leave(p);
         return;
       case 'chat':
-        var tx = cleanText(m.text), nowt = Date.now();
-        if (!tx || nowt - p.lastChat < 1200) return;
-        p.lastChat = nowt;
-        this.toAll({ t: 'chat', i: idx, name: p.name, text: tx, ts: nowt });
+        this.onChat(p, idx, m);
         return;
       case 'react':
-        if (REACTS.indexOf(m.e) < 0 || Date.now() - p.lastReact < 700) return;
-        p.lastReact = Date.now();
-        this.toAll({ t: 'react', i: idx, e: m.e });
+        this.onReact(p, idx, m);
         return;
       case 'report':
-        if (m.i !== idx && this.players[m.i | 0] && !this.players[m.i | 0].bot) {
-          this.reports = this.reports || {}; var rk = m.i | 0;
-          this.reports[rk] = (this.reports[rk] || 0) + 1;
-          if (typeof console !== 'undefined' && console.log) console.log('report room', this.code, 'player', rk, 'count', this.reports[rk]);
-        }
-        this.sendTo(conn, { t: 'reported' });
+        this.onReport(p, idx, m);
         return;
-      case 'avatar':
-        p.avatar = cleanAvatar(m.a); if (m.name) p.name = cleanName(m.name, p.name);
-        break;
       case 'ping':
         this.sendTo(conn, { t: 'pong' });
         return;
@@ -163,6 +179,50 @@
         return;
     }
     this.broadcast(); this.schedule();
+  };
+
+  Room.prototype.sendChat = function (obj) {
+    for (var i = 0; i < this.players.length; i++) if (this.players[i].conn) this.sendTo(this.players[i].conn, obj);
+  };
+  Room.prototype.onChat = function (p, idx, m) {
+    var now = Date.now();
+    if (p.mutedUntil > now) return this.err(p.conn, 'muted');
+    p.hits = p.hits.filter(function (x) { return now - x < 10000; });
+    if (p.hits.length && now - p.hits[p.hits.length - 1] < 1000) return this.err(p.conn, 'slow');
+    if (p.hits.length >= 5) return this.err(p.conn, 'slow');
+    var text = cleanChat(m.text);
+    if (!text) return;
+    p.hits.push(now);
+    var msg = { id: ++this.chatId, i: idx, name: p.name, text: filterText(text), ts: now };
+    this.chat.push(msg); if (this.chat.length > 40) this.chat.shift();
+    this.sendChat({ t: 'chat', m: msg });
+  };
+  Room.prototype.onReact = function (p, idx, m) {
+    var now = Date.now(), e = m.e | 0;
+    if (e < 0 || e >= REACTS || p.mutedUntil > now) return;
+    p.rhits = p.rhits.filter(function (x) { return now - x < 6000; });
+    if (p.rhits.length >= 4) return;
+    p.rhits.push(now);
+    this.sendChat({ t: 'react', i: idx, e: e });
+  };
+  Room.prototype.onReport = function (p, idx, m) {
+    var k = m.i | 0, tp = this.players[k];
+    if (!tp || tp.bot || k === idx) return;
+    tp.reporters = tp.reporters || {};
+    tp.reporters[p.secret] = 1;
+    var need = Math.max(1, Math.min(2, this.humans().length - 1));
+    if (Object.keys(tp.reporters).length >= need) { tp.mutedUntil = Date.now() + 10 * 60 * 1000; tp.reporters = {}; }
+    if (this.onReportLog) this.onReportLog(this, p, tp, String(m.why || '').slice(0, 60));
+    this.sendTo(p.conn, { t: 'info', code: 'reported' });
+  };
+  Room.prototype.avatars = function () {
+    var o = {};
+    this.players.forEach(function (p) { if (p.avId && p.av) o[p.avId] = p.av; });
+    return o;
+  };
+  Room.prototype.sendAvs = function (conn) {
+    this.sendTo(conn, { t: 'avs', m: this.avatars() });
+    this.sendTo(conn, { t: 'chathist', list: this.chat });
   };
 
   Room.prototype.leave = function (p) {
@@ -190,11 +250,7 @@
     this.broadcast(); this.schedule();
   };
 
-  Room.prototype.toAll = function (obj) {
-  for (var i = 0; i < this.players.length; i++) if (this.players[i].conn) this.sendTo(this.players[i].conn, obj);
-};
-
-Room.prototype.sendTo = function (conn, obj) { try { conn.send(obj); } catch (e) {} };
+  Room.prototype.sendTo = function (conn, obj) { try { conn.send(obj); } catch (e) {} };
   Room.prototype.err = function (conn, code) { this.sendTo(conn, { t: 'error', code: code }); };
 
   Room.prototype.view = function (idx) {
@@ -202,7 +258,7 @@ Room.prototype.sendTo = function (conn, obj) { try { conn.send(obj); } catch (e)
     var out = {
       code: this.code, phase: this.phase, you: idx, host: this.hostIdx(),
       players: this.players.map(function (p, i) {
-        return { name: p.name, bot: !!p.bot, online: !!p.bot || !!p.conn, color: g ? g.colors[i] : null };
+        return { name: p.name, bot: !!p.bot, online: !!p.bot || !!p.conn, color: g ? g.colors[i] : null, av: p.avId || null, acct: !!p.acct };
       }),
       now: Date.now(), turnEnds: this.turnEnds
     };
@@ -217,13 +273,15 @@ Room.prototype.sendTo = function (conn, obj) { try { conn.send(obj); } catch (e)
   };
 
   Room.prototype.broadcast = function () {
-    var sig = this.players.map(function (q) { return q.name + '|' + (q.avatar ? q.avatar.length + q.avatar.slice(-12) : ''); }).join('~');
+    var sig = this.players.map(function (p) { return p.avId || '-'; }).join(',');
+    if (sig !== this.avSig) {
+      this.avSig = sig;
+      var av = this.avatars();
+      for (var j = 0; j < this.players.length; j++) if (this.players[j].conn) this.sendTo(this.players[j].conn, { t: 'avs', m: av });
+    }
     for (var i = 0; i < this.players.length; i++) {
       var p = this.players[i];
-      if (p.conn) {
-        if (p.rosterSig !== sig) { p.rosterSig = sig; this.sendTo(p.conn, { t: 'roster', a: this.players.map(function (q) { return q.avatar || null; }) }); }
-        this.sendTo(p.conn, { t: 'state', s: this.view(i) });
-      }
+      if (p.conn) this.sendTo(p.conn, { t: 'state', s: this.view(i) });
     }
     if (this.onChange) this.onChange(this);
   };
@@ -261,5 +319,5 @@ Room.prototype.sendTo = function (conn, obj) { try { conn.send(obj); } catch (e)
     this.timer = null;
   };
 
-  return { Room: Room, rid: rid, cleanName: cleanName, REACTS: REACTS, MAX: MAX, MIN: MIN };
+  return { Room: Room, rid: rid, cleanName: cleanName, filterText: filterText, validAvatar: validAvatar, REACTS: REACTS, MAX: MAX, MIN: MIN };
 });

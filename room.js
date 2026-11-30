@@ -241,7 +241,7 @@
       this.players.splice(i, 1);
     } else {
       // keep the seat, a bot takes over so the others can finish
-      p.bot = true; p.conn = null; p.secret = null; p.voice = false;
+      p.leftAcct = p.acct || null; p.bot = true; p.conn = null; p.secret = null; p.voice = false;
     }
     if (conn) this.sendTo(conn, { t: 'left' });
     this.broadcast(); this.schedule();
@@ -265,7 +265,7 @@
   Room.prototype.view = function (idx) {
     var g = this.game, self = this;
     var out = {
-      code: this.code, phase: this.phase, you: idx, host: this.hostIdx(),
+      code: this.code, ranked: !!this.ranked, phase: this.phase, you: idx, host: this.hostIdx(),
       players: this.players.map(function (p, i) {
         return { name: p.name, bot: !!p.bot, online: !!p.bot || !!p.conn, color: g ? g.colors[i] : null, av: p.avId || null, acct: !!p.acct, v: !!p.voice };
       }),

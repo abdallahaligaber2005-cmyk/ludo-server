@@ -33,7 +33,7 @@
       rolled: 'طلع', noMove: 'مفيش حركة متاحة', tripleSix: 'ثلاث ستات ورا بعض، الدور ضاع',
       captured: 'أكلت حجر!', finished: 'حجر وصل البيت!', extra: 'دور إضافي',
       connecting: 'بيتصل بالسيرفر…', reconnecting: 'انقطع الاتصال، بحاول أرجع…', connFail: 'مش قادر أوصل للسيرفر. اتأكد من العنوان في إعدادات السيرفر.',
-      noServer: 'اكتب عنوان السيرفر الأول (إعدادات السيرفر).', noroom: 'الغرفة مش موجودة', full: 'الغرفة مليانة', started: 'اللعبة بدأت بالفعل', gsAbout: 'لودو — العب مع صحابك أونلاين', playerOnline: 'لاعب أونلاين', searching1: 'بيدوّر دلوقتي',
+      noServer: 'اكتب عنوان السيرفر الأول (إعدادات السيرفر).', noroom: 'الغرفة مش موجودة', full: 'الغرفة مليانة', started: 'اللعبة بدأت بالفعل', gsAbout: 'لودو — العب مع صحابك أونلاين', playerOnline: 'لاعب أونلاين', searching1: 'بيدوّر دلوقتي', boardTheme: 'شكل اللوحة',
       noresume: 'الغرفة انتهت', need2: 'لازم لاعبين على الأقل', illegal: 'حركة غير مسموحة', kicked: 'تم إخراجك من الغرفة',
       enterCode: 'اكتب كود الغرفة (4 حروف)', winner: 'الفائز', gameOver: 'انتهت اللعبة', place: 'المركز',
       copied: 'اتنسخ الكود', shareMsg: 'تعالى العب لودو معايا! كود الغرفة: ', srvOk: 'السيرفر شغال ✓', srvBad: 'السيرفر مش بيرد', srvChecking: 'بيجرب الاتصال…',
@@ -62,7 +62,7 @@
       rolled: 'rolled', noMove: 'no move available', tripleSix: 'three sixes in a row, turn lost',
       captured: 'Captured a token!', finished: 'A token got home!', extra: 'Extra turn',
       connecting: 'Connecting…', reconnecting: 'Connection lost, reconnecting…', connFail: 'Cannot reach the server. Check the address in Server settings.',
-      noServer: 'Enter the server address first (Server settings).', noroom: 'Room not found', full: 'Room is full', started: 'Game already started', gsAbout: 'Ludo — play online with your friends', playerOnline: 'player online', searching1: 'player searching now',
+      noServer: 'Enter the server address first (Server settings).', noroom: 'Room not found', full: 'Room is full', started: 'Game already started', gsAbout: 'Ludo — play online with your friends', playerOnline: 'player online', searching1: 'player searching now', boardTheme: 'Board theme',
       noresume: 'That room has ended', need2: 'Need at least 2 players', illegal: 'Illegal move', kicked: 'You were removed from the room',
       enterCode: 'Enter the 4-letter room code', winner: 'Winner', gameOver: 'Game over', place: 'Place',
       copied: 'Code copied', shareMsg: 'Come play Ludo with me! Room code: ', srvOk: 'Server is up ✓', srvBad: 'Server not responding', srvChecking: 'Testing…',
@@ -176,6 +176,7 @@
     ['b-prof-back', 'b-set-back', 'b-fr-back', 'b-lb-back', 'b-on-back'].forEach(function (id) { $(id).innerHTML = '<span style="display:inline-block;transform:scaleX(' + (lang === 'ar' ? -1 : 1) + ')">' + ICON.back + '</span>'; });
     $('b-chat-close').innerHTML = ICON.close;
     buildSettings(); renderAcct(); buildReacts();
+    if ($('vtag')) $('vtag').textContent = 'v' + APPV;
     if (pawnsFor !== scheme) buildDefs();
     if (S.view) { B.built = false; renderView(); }
     if (!S.view) drawHero(); // theme/scheme changes repaint the home preview board immediately
@@ -203,6 +204,17 @@
     var nm = $('gs-name'), ac = acct();
     nm.value = ac ? ac.user : playerName(); nm.readOnly = !!ac;
     nm.onchange = function () { var v = nm.value.trim().slice(0, 14); if (v) { set('name', v); if ($('name')) $('name').value = v; } };
+    var th = $('gs-themes');
+    if (th) {
+      th.innerHTML = '';
+      THEMES.forEach(function (id) {
+        var b = document.createElement('button'); b.className = 'sw' + (id === board ? ' sel' : '');
+        var pv = THEME_PV[id];
+        b.innerHTML = '<div class="pv" style="background:' + pv[1] + '"><i style="background:' + pv[0] + '"></i><i style="background:' + pv[0] + '"></i><i style="background:' + pv[0] + '"></i><i style="background:' + pv[0] + '"></i></div><span>' + t('th_' + id) + '</span>';
+        b.onclick = function () { board = id; set('board', id); th.querySelectorAll('button').forEach(function (x) { x.classList.toggle('sel', x === b); }); applySettings(); };
+        th.appendChild(b);
+      });
+    }
     var av = $('gs-av'); av.innerHTML = '';
     EMO.slice(0, 12).forEach(function (e) { var b = document.createElement('button'); b.textContent = e; if (myAvatar() === 'e:' + e) b.className = 'sel'; b.onclick = function () { setAvatar('e:' + e); openGSettings(); }; av.appendChild(b); });
     $('gs-about').textContent = t('gsAbout') + ' · v' + APPV;
@@ -213,6 +225,7 @@
     var l2 = $('gs-l2'); if (l2) l2.textContent = t('language');
     var l3 = $('gs-l3'); if (l3) l3.textContent = t('yourName');
     var l4 = $('gs-l4'); if (l4) l4.textContent = t('pickAvatar');
+    var l5 = $('gs-l5'); if (l5) l5.textContent = t('boardTheme');
     var b0 = document.querySelector('#gs-snd [data-v="1"]'); if (b0) b0.textContent = t('on');
     var b1 = document.querySelector('#gs-snd [data-v="0"]'); if (b1) b1.textContent = t('off');
   }
@@ -907,7 +920,7 @@
   }
 
   /* ---------- v1.9.3: reconnect resync + hidden debug panel (background music removed entirely: only short WebAudio sound effects remain) ---------- */
-  var APPV = '1.9.4';
+  var APPV = '1.9.5';
   var DBG = { errs: [] };
   function dbgLog(x) { DBG.errs.push(String(x).slice(0, 300)); if (DBG.errs.length > 8) DBG.errs.shift(); }
   window.addEventListener('error', function (e) { dbgLog((e.message || 'err') + ' @' + (e.filename || '').split('/').pop() + ':' + e.lineno); });
@@ -1555,7 +1568,14 @@
     } catch (e) {}
     // PWA: service worker + install hints
     try {
-      if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) navigator.serviceWorker.register('sw.js').catch(function () {});
+      if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
+        navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(function (r) { try { r.update(); } catch (e) {} }).catch(function () {});
+        navigator.serviceWorker.addEventListener('controllerchange', function () {
+          if (sessionStorage.getItem('swreload')) return;
+          sessionStorage.setItem('swreload', '1'); location.reload();
+        });
+      }
+      var hs = $('b-home-settings'); if (hs) hs.onclick = function () { show('settings'); };
       var standalone = (window.navigator.standalone === true) || (window.matchMedia && matchMedia('(display-mode: standalone)').matches);
       var ios = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
       var hint = $('pwahint');

@@ -193,7 +193,7 @@
 
   /* ---------- screens ---------- */
   var screens = ['home', 'bots', 'lobby', 'game', 'profile', 'settings', 'friends', 'lb', 'auth', 'online', 'ranked', 'friendly'];
-  function show(n) { screens.forEach(function (s) { $('s-' + s).classList.toggle('hidden', s !== n); }); S.screen = n; if (typeof musApply === 'function') musApply(); if (n === 'home' && typeof fetchLive === 'function') fetchLive(); var ph = $('pwahint'); if (ph) ph.classList.toggle('ing', n !== 'home'); if (n === 'lobby' || n === 'game') updateChatBtns(); if (n === 'profile') { renderProfile(); renderStats(); if (acct()) Soc.send({ t: 'me' }); } }
+  function show(n) { screens.forEach(function (s) { $('s-' + s).classList.toggle('hidden', s !== n); }); S.screen = n; if (n === 'home' && typeof fetchLive === 'function') fetchLive(); var ph = $('pwahint'); if (ph) ph.classList.toggle('ing', n !== 'home'); if (n === 'lobby' || n === 'game') updateChatBtns(); if (n === 'profile') { renderProfile(); renderStats(); if (acct()) Soc.send({ t: 'me' }); } }
 
   /* ---------- state ---------- */
   var S = { screen: 'home', view: null, net: null, mode: null, session: null, avs: {}, chat: [], unread: 0 };
@@ -880,30 +880,32 @@
     } catch (e) { st.textContent = t('srvBad'); }
   }
 
-  /* ---------- background nasheed (self-synthesized loop, no external recordings) ---------- */
-  var MUS_TRACKS = ['n1.ogg', 'n2.ogg', 'n3.ogg', 'n4.ogg', 'n5.ogg'];
-  var MUS = { a: null, i: 0 };
-  function musVol() { var v = parseFloat(get('musicvol', '0.5')); return isNaN(v) ? 0.5 : Math.max(0, Math.min(1, v)); }
-  function musTrack() {
-    var a = new Audio(MUS_TRACKS[MUS.i % MUS_TRACKS.length]);
-    a.preload = 'auto';
-    a.addEventListener('ended', function () { MUS.i = (MUS.i + 1) % MUS_TRACKS.length; if (MUS.a) { MUS.a = null; musApply(); } });
-    return a;
-  }
-  function musApply() {
-    // menu screens only: never inside a room or a game; playlist advances on track end, resumes where it paused
-    var want = get('music', '1') === '1' && S.screen !== 'lobby' && S.screen !== 'game';
-    if (want && !MUS.a) { MUS.a = musTrack(); }
-    if (MUS.a) {
-      MUS.a.volume = musVol();
-      if (want) { var p = MUS.a.play(); if (p && p.catch) p.catch(function () {}); }
-      else { MUS.a.pause(); }
+  /* ---------- v1.9.3: reconnect resync + hidden debug panel (background music removed entirely: only short WebAudio sound effects remain) ---------- */
+  var APPV = '1.9.3';
+  var DBG = { errs: [] };
+  function dbgLog(x) { DBG.errs.push(String(x).slice(0, 300)); if (DBG.errs.length > 8) DBG.errs.shift(); }
+  window.addEventListener('error', function (e) { dbgLog((e.message || 'err') + ' @' + (e.filename || '').split('/').pop() + ':' + e.lineno); });
+  window.addEventListener('unhandledrejection', function (e) { dbgLog('promise: ' + ((e.reason && e.reason.message) || e.reason)); });
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden) return;
+    // back from background: ask for a fresh state so a suspended page or a missed message can never leave a dead board
+    if (S.session && S.session.code && S.session.code !== 'LOCAL' && S.net && S.net.ws && S.net.ws.readyState === 1) { try { S.net.send({ t: 'sync' }); } catch (e) {} }
+  });
+  (function () {
+    var tmr = null;
+    function paint(p) { p.textContent = 'v' + APPV + ' · ' + (S.net && S.net.ws && S.net.ws.readyState === 1 ? 'connected' : 'no-connection') + (S.session && S.session.code ? ' · room ' + S.session.code : '') + '\n' + (DBG.errs.join('\n') || 'no errors'); }
+    function mk() {
+      var p = $('dbgpanel');
+      if (p) { p.remove(); return; }
+      p = document.createElement('pre'); p.id = 'dbgpanel';
+      p.style.cssText = 'position:fixed;left:8px;right:8px;bottom:8px;z-index:99999;background:#111;color:#7fff9a;font-size:11px;padding:10px;border-radius:10px;max-height:45vh;overflow:auto;direction:ltr;text-align:left;white-space:pre-wrap';
+      paint(p); p.onclick = function () { p.remove(); };
+      document.body.appendChild(p);
     }
-  }
-  document.addEventListener('pointerdown', function bootMusic() {
-    document.removeEventListener('pointerdown', bootMusic);
-    if (get('music', '1') === '1') musApply();
-  }, false);
+    document.addEventListener('pointerdown', function (e) { var lg = e.target && e.target.closest && e.target.closest('.logo'); if (!lg) return; tmr = setTimeout(mk, 900); }, true);
+    document.addEventListener('pointerup', function () { clearTimeout(tmr); }, true);
+    document.addEventListener('pointercancel', function () { clearTimeout(tmr); }, true);
+  })();
 
   /* ---------- profile / accounts ---------- */
   var EMO = ['🦁', '🐯', '🦊', '🐼', '🐸', '🦄', '🐙', '🦅', '🐲', '👑', '🚀', '⚡', '🔥', '🎯', '🧠', '😎', '🤠', '👻'];
@@ -1085,7 +1087,6 @@
     seg('set-mode', theme, function (v) { theme = v; set('theme', v); applySettings(); });
     seg('set-lang', lang, function (v) { lang = v; set('lang', v); applySettings(); });
     seg('set-snd', sound ? '1' : '0', function (v) { sound = v === '1'; set('sound', v); applySettings(); });
-    seg('set-music', get('music', '1'), function (v) { set('music', v); musApply(); });
     var mv = $('set-vol'); if (mv) { mv.value = Math.round(musVol() * 100); mv.oninput = function () { set('musicvol', mv.value / 100); musApply(); }; }
   }
 
@@ -1175,7 +1176,7 @@
     yourRank: 'ترتيبك', requestSent: 'اتبعت طلب الصداقة', friendAdded: 'بقيتوا أصدقاء', inviteSent: 'اتبعت الدعوة', copiedCode: 'اتنسخ الكود', signInFirst: 'سجّل دخول الأول',
     f_nouser: 'مفيش لاعب بالاسم ده', f_self: 'ده حسابك', f_blocked: 'مش ممكن', f_already: 'أصدقاء بالفعل', f_limit: 'وصلت للحد الأقصى', f_rate: 'براحة شوية، حاول بعد دقيقة', f_notfriend: 'مش صديق', f_noroom: 'الغرفة مش متاحة', f_offline: 'الصديق أوف لاين', f_badtoken: 'سجّل دخول تاني', f_claimed: 'استلمت هدية النهارده',
     tier_bronze: 'برونز', tier_silver: 'فضة', tier_gold: 'ذهب', tier_platinum: 'بلاتين', tier_diamond: 'دايموند', tier_master: 'ماستر',
-    rankedPlay: 'العب تصنيفي', rankedSub: 'ماتشات مصنّفة ضد لاعبين حقيقيين', rankedModes: 'اختار المود', m1v1: 'واحد ضد واحد', m1v1Sub: 'ماتش سريع 1v1', m2v2: 'فريقين 2 ضد 2', m2v2Sub: 'انت وشريكك ضد فريق', mFfa: '٤ لاعبين', mFfaSub: 'كل واحد لنفسه',
+    rankedPlay: 'العب تصنيفي', rankedSub: 'ماتشات مصنّفة ضد لاعبين حقيقيين', rankedModes: 'اختار المود', m1v1: 'واحد ضد واحد', m1v1Sub: 'ماتش سريع 1v1', m2v2: 'فريقين 2 ضد 2', m2v2Sub: 'انت وشريكك ضد فريق', mFfa: '٤ لاعبين', mFfaSub: 'كل واحد لنفسه', mAny: 'ماتش عشوائي', mAnySub: 'مع أي حد مستني، بيبدأ بسرعة', startsIn: 'هيبدأ خلال',
     friendlyPlay: 'العب مع أصحابك', friendlySub: 'غرفة خاصة بكود', friendlyHero: 'اعمل غرفة وابعت الكود، أو ادخل بكود صاحبك', createRoomHint: 'هتعمل غرفة خاصة وتاخد كود تبعته لصحابك', joinFriends: 'ادخل بكود أو ادعُ صديق',
     nextTier: 'نقطة للمستوى الجاي', maxTier: 'أعلى مستوى! 👑', teamA: 'فريق ١', teamB: 'فريق ٢', teamWin: 'فريقك كسب! 🏆', teamLose: 'فريقك خسر', rankedGames: 'ماتش تصنيفي', signInRanked: 'سجّل دخول عشان ماتشاتك تتحسب في الترتيب',
     ach_firstWin: 'أول فوز', ach_wins10: '١٠ انتصارات', ach_games25: '٢٥ ماتش', ach_streak3: '٣ أيام متتالية', ach_streak7: 'أسبوع متواصل', ach_friend1: 'أول صديق', ach_gold: 'وصلت للذهب',
@@ -1193,7 +1194,7 @@
     yourRank: 'Your rank', requestSent: 'Friend request sent', friendAdded: 'You are friends now', inviteSent: 'Invite sent', copiedCode: 'Code copied', signInFirst: 'Sign in first',
     f_nouser: 'No player with that name', f_self: 'That is you', f_blocked: 'Not possible', f_already: 'Already friends', f_limit: 'Limit reached', f_rate: 'Slow down, try again in a minute', f_notfriend: 'Not a friend', f_noroom: 'Room not available', f_offline: 'Friend is offline', f_badtoken: 'Please sign in again', f_claimed: 'Already claimed today',
     tier_bronze: 'Bronze', tier_silver: 'Silver', tier_gold: 'Gold', tier_platinum: 'Platinum', tier_diamond: 'Diamond', tier_master: 'Master',
-    rankedPlay: 'Ranked', rankedSub: 'Rated matches vs real players', rankedModes: 'Pick a mode', m1v1: '1 vs 1', m1v1Sub: 'Quick duel', m2v2: '2 vs 2 teams', m2v2Sub: 'You and a partner vs a team', mFfa: '4 players', mFfaSub: 'Free-for-all',
+    rankedPlay: 'Ranked', rankedSub: 'Rated matches vs real players', rankedModes: 'Pick a mode', m1v1: '1 vs 1', m1v1Sub: 'Quick duel', m2v2: '2 vs 2 teams', m2v2Sub: 'You and a partner vs a team', mFfa: '4 players', mFfaSub: 'Free-for-all', mAny: 'Random match', mAnySub: 'Pairs whoever is waiting, starts fast', startsIn: 'starting in',
     friendlyPlay: 'Play with friends', friendlySub: 'Private room with a code', friendlyHero: 'Create a room and share the code, or join with a code', createRoomHint: 'Creates a private room and gives you a code to share', joinFriends: 'Join with a code or invite a friend',
     nextTier: 'points to the next tier', maxTier: 'Top tier! 👑', teamA: 'Team 1', teamB: 'Team 2', teamWin: 'Your team wins! 🏆', teamLose: 'Your team lost', rankedGames: 'ranked matches', signInRanked: 'Sign in so your matches count in the ranking',
     ach_firstWin: 'First win', ach_wins10: '10 wins', ach_games25: '25 matches', ach_streak3: '3 day streak', ach_streak7: '7 day streak', ach_friend1: 'First friend', ach_gold: 'Reached Gold',
@@ -1328,7 +1329,7 @@
   var TIERS_L = [[1800, 'master'], [1600, 'diamond'], [1400, 'platinum'], [1200, 'gold'], [1000, 'silver'], [0, 'bronze']];
   function startQueue(mode) {
     queueUi(true);
-    var mkey = mode === '2v2' ? 'm2v2' : mode === 'ffa4' ? 'mFfa' : 'm1v1';
+    var mkey = mode === '2v2' ? 'm2v2' : mode === 'ffa4' ? 'mFfa' : mode === 'any' ? 'mAny' : 'm1v1';
     $('qm-title').textContent = t(mkey);
     $('qm-sub').textContent = t('searching') + ' · ' + (acct() ? t('searchingSub') : t('searchingSub') + '\n' + t('guestRank'));
     S.lastRes = null; startOnline({ t: 'qm', mode: mode });
@@ -1786,7 +1787,10 @@
   }
   function setQStat(m) {
     S.qstat = m;
-    $('qm-stat').textContent = m.n + ' ' + t('searchingN') + (m.waited ? ' · ' + m.waited + 's' : '');
+    var txt = m.n + ' ' + t('searchingN') + (m.waited ? ' · ' + m.waited + 's' : '');
+    if (m.names && m.names.length) txt += '\n' + m.names.join(' · ');
+    if (m.startsIn != null) txt += '\n' + t('startsIn') + ' ' + m.startsIn + 's';
+    $('qm-stat').textContent = txt;
   }
   function setLobbyInfo(s) {
     var el = $('l-info'); if (!el) return;
@@ -1798,6 +1802,7 @@
     $('b-qm-1v1').onclick = function () { startQueue('1v1'); };
     $('b-qm-2v2').onclick = function () { startQueue('2v2'); };
     $('b-qm-ffa').onclick = function () { startQueue('ffa4'); };
+    if ($('b-qm-any')) $('b-qm-any').onclick = function () { startQueue('any'); };
     $('b-ranked').onclick = function () { openRanked(); };
     $('b-rk-back').onclick = function () { show('home'); };
     $('b-rk-1v1').onclick = function () { startQueue('1v1'); };

@@ -39,6 +39,48 @@
   function legalMoves(g) {
     if (g.phase !== 'move' || g.dice == null) return [];
     var out = [], d = g.dice, t = g.pos[g.turn];
+(function (root, factory) {
+  if (typeof module === 'object' && module.exports) module.exports = factory();
+  else root.LudoEngine = factory();
+})(typeof self !== 'undefined' ? self : this, function () {
+  'use strict';
+
+  // Progress of a token: -1 yard, 0..50 main track (relative to own start),
+  // 51..55 home column, 56 finished.
+  var TRACK = 52, FINISH = 56, HOME = -1;
+
+  // Which colours (0 red, 1 green, 2 yellow, 3 blue) play for N players.
+  function colorsFor(n) {
+    if (n <= 2) return [0, 2];
+    if (n === 3) return [0, 1, 2];
+    return [0, 1, 2, 3];
+  }
+
+  function absCell(color, p) { return (13 * color + p) % TRACK; }
+  function isSafeAbs(a) { var m = a % 13; return m === 0 || m === 8; }
+
+  function newGame(n, opts) {
+    opts = opts || {};
+    var colors = colorsFor(n);
+    var pos = [];
+    for (var i = 0; i < colors.length; i++) pos.push([HOME, HOME, HOME, HOME]);
+    return {
+      colors: colors,
+      pos: pos,
+      teams: !!opts.teams && colors.length === 4,   // 2v2: players 0+2 vs 1+3
+      turn: 0,
+      dice: null,        // last rolled value
+      phase: 'roll',     // roll | move | over
+      sixes: 0,          // consecutive sixes this turn
+      winners: [],       // player indexes, in finishing order
+      seq: 0,            // increments on every action (for client animation)
+      last: null         // description of last action
+    };
+  }
+
+  function legalMoves(g) {
+    if (g.phase !== 'move' || g.dice == null) return [];
+    var out = [], d = g.dice, t = g.pos[g.turn];
     for (var i = 0; i < 4; i++) {
       var p = t[i];
       if (p === HOME) { if (d === 6) out.push(i); }
@@ -93,6 +135,7 @@
       if (!isSafeAbs(a)) {
         for (var q = 0; q < g.colors.length; q++) {
           if (q === who) continue;
+          if (g.teams && teamOf(g, q) === teamOf(g, who)) continue; // no friendly fire
           for (var j = 0; j < 4; j++) {
             var pp = g.pos[q][j];
             if (pp >= 0 && pp <= 50 && absCell(g.colors[q], pp) === a) {
@@ -109,12 +152,26 @@
       g.winners.push(who); won = true;
     }
     g.last = { type: 'move', who: who, token: tokenIdx, from: from, to: to, dice: d, captured: captured, finished: finished, won: won };
-    if (g.winners.length >= g.colors.length - 1) {
-      // everyone but one is done: game over, last player ranked last
-      for (var r = 0; r < g.colors.length; r++) if (g.winners.indexOf(r) < 0) g.winners.push(r);
-      g.phase = 'over';
-      return g.last;
+    var gameOver;
+    if (g.teams) {
+      // team mode: the game ends as soon as one team has BOTH members finished;
+      // that team's members come first in the winners list
+      gameOver = false;
+      for (var tm = 0; tm < 2; tm++) {
+        var members = [tm, tm + 2];
+        if (g.winners.indexOf(members[0]) >= 0 && g.winners.indexOf(members[1]) >= 0) {
+          var wlist = g.winners.filter(function (p) { return teamOf(g, p) === tm; });
+          for (var r2 = 0; r2 < g.colors.length; r2++) if (teamOf(g, r2) !== tm && g.winners.indexOf(r2) < 0) g.winners.push(r2);
+          g.winners = wlist.concat(g.winners.filter(function (p) { return teamOf(g, p) !== tm; }));
+          gameOver = true;
+          break;
+        }
+      }
+    } else {
+      gameOver = g.winners.length >= g.colors.length - 1;
+      if (gameOver) for (var r = 0; r < g.colors.length; r++) if (g.winners.indexOf(r) < 0) g.winners.push(r);
     }
+    if (gameOver) { g.phase = 'over'; return g.last; }
     var extra = (d === 6 || captured.length > 0 || finished) && !won;
     if (extra) { g.phase = 'roll'; g.sixes = d === 6 ? g.sixes : 0; }
     else nextTurn(g);
@@ -132,6 +189,7 @@
         var a = absCell(color, to), safe = isSafeAbs(a), cap = false;
         for (var q = 0; q < g.colors.length; q++) {
           if (q === who) continue;
+          if (g.teams && teamOf(g, q) === teamOf(g, who)) continue;
           for (var j = 0; j < 4; j++) {
             var pp = g.pos[q][j];
             if (pp >= 0 && pp <= 50 && absCell(g.colors[q], pp) === a && !safe) cap = true;
@@ -149,11 +207,14 @@
     return best;
   }
 
+  // in team mode, team = player index % 2 (players 0+2 vs 1+3)
+  function teamOf(g, p) { return g.teams ? p % 2 : p; }
+
   function rankOf(g, player) { return g.winners.indexOf(player) + 1; }
 
   return {
     TRACK: TRACK, FINISH: FINISH, HOME: HOME,
-    colorsFor: colorsFor, absCell: absCell, isSafeAbs: isSafeAbs,
+    colorsFor: colorsFor, absCell: absCell, isSafeAbs: isSafeAbs, teamOf: teamOf,
     newGame: newGame, legalMoves: legalMoves, roll: roll, move: move,
     botChoose: botChoose, rankOf: rankOf
   };

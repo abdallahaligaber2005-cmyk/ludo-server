@@ -12,6 +12,18 @@
 <link rel="stylesheet" href="style.css"><link rel="icon" href="data:,">
 </head>
 <body>
+<div id="boot" class="boot">
+  <div class="logo big">LUDO</div>
+  <div class="bootbox">
+    <div id="boot-msg" class="bootmsg"></div>
+    <div class="bootbar"><i id="boot-bar"></i></div>
+    <div id="boot-sub" class="hint center"></div>
+    <div id="boot-actions" class="hidden">
+      <button class="btn primary" id="b-boot-retry"></button>
+      <button class="btn" id="b-boot-offline"></button>
+    </div>
+  </div>
+</div>
 <div id="app">
   <div id="banner" class="banner hidden"></div>
   <div id="pwahint" class="pwahint hidden"></div>
@@ -22,12 +34,9 @@
     <header class="top"><div class="logo">LUDO</div><div class="tools" id="tools-home"></div></header>
     <button class="acctbar prof" id="acctbar"><span id="acctav" class="av"></span><span class="at"><b id="acctname"></b><small id="acctsub"></small><span class="xpbar hidden" id="xpbar"><i id="xpfill"></i></span></span><span class="rank hidden" id="rankbadge"></span><span class="chev">›</span></button>
     <button class="daily hidden" id="b-daily"><span class="gift">🎁</span><span class="dt"><b data-i="dailyTitle"></b><small id="dailySub"></small></span><span class="claim" data-i="claim"></span></button>
-    <div class="hero small">
-      <svg viewBox="0 0 120 120" class="heroboard" id="hero"></svg>
-    </div>
+    <div class="hero small" style="display:none"><svg viewBox="0 0 120 120" class="heroboard" id="hero"></svg></div>
     <div class="tiles">
-      <button class="tile primary" id="b-online"><span class="ti">🌍</span><span class="tt"><b data-i="playOnline"></b><small data-i="playOnlineSub"></small></span></button>
-      <button class="tile" id="b-fp"><span class="ti">👥</span><span class="tt"><b data-i="playFriends"></b><small data-i="playFriendsSub"></small></span></button>
+      <button class="tile primary" id="b-online"><span class="ti">🌍</span><span class="tt"><b data-i="playOnline"></b><small data-i="onlineSub"></small></span></button>
       <button class="tile" id="b-local"><span class="ti">🤖</span><span class="tt"><b data-i="playBots"></b><small data-i="playBotsSub"></small></span></button>
       <div class="mini">
         <button class="tile sm" id="b-friends"><span class="ti">💬</span><b data-i="friends"></b><span class="badge hidden" id="frbadge"></span></button>
@@ -40,6 +49,32 @@
       <div class="hint" data-i="serverHint"></div>
       <div id="srvstat" class="hint"></div>
     </details>
+  </section>
+
+  <!-- AUTH -->
+  <section id="s-auth" class="screen hidden">
+    <div class="authtop"><div class="logo big">LUDO</div><div class="hint center" data-i="authTag"></div></div>
+    <div id="g-box2" class="gbox hidden"><div id="g-btn2"></div><div class="sep"><span data-i="or"></span></div></div>
+    <div class="seg" id="auth-tabs"><button data-v="register" data-i="signUp"></button><button data-v="login" data-i="signIn"></button></div>
+    <input id="a-user" maxlength="40" autocomplete="username" autocapitalize="off" dir="ltr">
+    <input id="a-email" type="email" maxlength="120" autocomplete="email" autocapitalize="off" dir="ltr">
+    <input id="a-pass" type="password" maxlength="64" autocomplete="current-password" dir="ltr">
+    <div class="autherr" id="a-err"></div>
+    <button class="btn primary" id="b-auth-go"></button>
+    <button class="btn ghost" id="b-auth-guest" data-i="guestPlay"></button>
+  </section>
+
+  <!-- ONLINE HUB -->
+  <section id="s-online" class="screen hidden">
+    <header class="top"><button class="icon" id="b-on-back" aria-label="back"></button><div class="logo small" data-i="playOnline"></div><div class="tools"></div></header>
+    <div class="conn" id="on-conn"><i class="dot"></i><span id="on-conn-t"></span></div>
+    <button class="tile primary" id="b-qm"><span class="ti">🎲</span><span class="tt"><b data-i="quickMatch"></b><small data-i="quickMatchSub"></small></span></button>
+    <div class="card">
+      <div class="lbl" data-i="privateRoom"></div>
+      <button class="btn primary" id="b-on-create" data-i="createRoom"></button>
+      <div class="join"><input id="on-code" maxlength="4" autocomplete="off" autocapitalize="characters" placeholder="ABCD" dir="ltr"><button class="btn" id="b-on-join" data-i="join"></button></div>
+    </div>
+    <button class="tile" id="b-on-friends"><span class="ti">💬</span><span class="tt"><b data-i="inviteFriends"></b><small data-i="inviteSub"></small></span></button>
   </section>
 
   <!-- PLAY WITH FRIENDS (room code) -->
@@ -60,10 +95,21 @@
   <div id="qm" class="modal hidden"><div class="sheet center">
     <div class="radar"><i></i><i></i><i></i><span>🌍</span></div>
     <div class="trophy" id="qm-title" data-i="searching"></div>
-    <div class="hint center" id="qm-sub"></div>
+    <div class="hint center" id="qm-sub"></div><div class="hint center" id="qm-stat"></div>
     <button class="btn ghost" id="b-qm-cancel" data-i="cancel"></button>
   </div></div>
 
+  <!-- TUTORIAL -->
+  <div id="tut" class="modal hidden"><div class="sheet center">
+    <div class="tutart tutpop" id="tut-art"></div>
+    <div class="trophy" id="tut-title"></div>
+    <div class="tuttext" id="tut-text"></div>
+    <div class="tutdots" id="tut-dots"></div>
+    <button class="btn primary" id="b-tut-next"></button>
+    <button class="btn ghost" id="b-tut-skip"></button>
+  </div></div>
+
+  <div id="pp" class="modal hidden"><div class="sheet"><div class="center" id="pp-head"></div><div class="stats" id="pp-stats"></div><div class="plist" id="pp-hist"></div><button class="btn ghost" id="b-pp-close" data-i="cancel"></button></div></div>
   <!-- INVITE POPUP -->
   <div id="invpop" class="invpop hidden"><div class="av" id="inv-av"></div><div class="it"><b id="inv-name"></b><small data-i="invitesYou"></small></div><button class="btn primary small" id="b-inv-yes" data-i="accept"></button><button class="icon sm" id="b-inv-no" aria-label="x">✕</button></div>
 
@@ -83,6 +129,7 @@
   <!-- LEADERBOARD -->
   <section id="s-lb" class="screen hidden">
     <header class="top"><button class="icon" id="b-lb-back" aria-label="back"></button><div class="logo small" data-i="leaderboard"></div><div class="tools"></div></header>
+    <div class="seg" id="lb-tabs"><button data-k="global" data-i="lbGlobal"></button><button data-k="weekly" data-i="lbWeekly"></button><button data-k="monthly" data-i="lbMonthly"></button></div>
     <div class="card"><div class="plist" id="lb-list"></div><div class="hint center" id="lb-empty" data-i="lbEmpty"></div></div>
     <div class="hint center" id="lb-me"></div>
   </section>
@@ -111,6 +158,7 @@
         <button class="btn" id="b-addbot" data-i="addBot"></button>
         <button class="btn primary" id="b-start" data-i="start"></button>
       </div>
+      <div class="hint center" id="l-info"></div>
       <div class="hint center" id="l-wait" data-i="waitHost"></div>
     </div>
   </section>
@@ -153,6 +201,8 @@
     </div>
     <div class="card hidden" id="p-stats">
       <div class="lbl" data-i="stats"></div><div class="stats" id="p-statgrid"></div>
+      <div class="lbl" id="p-histl"></div><div class="plist" id="p-hist"></div>
+      <div class="hint" id="p-since"></div>
       <div class="lbl" data-i="achievements"></div><div class="achs" id="p-achs"></div>
     </div>
   </section>

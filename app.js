@@ -216,7 +216,7 @@
       var ws;
       try { ws = new WebSocket(self.url); } catch (e) { return self.fail(); }
       self.ws = ws;
-      var timeout = setTimeout(function () { try { ws.close(); } catch (e) {} }, 35000);
+      var timeout = setTimeout(function () { try { ws.close(); } catch (e) {} }, 45000);
       ws.onopen = function () {
         clearTimeout(timeout);
         var was = self.tries; self.tries = 0; banner('');
@@ -234,9 +234,14 @@
         if (self.tries > 45) { self.closed = true; banner(''); queueUi(false); toast(t('connFail')); S.net = null; return; }
         banner(t('reconnecting')); setTimeout(self.open, Math.min(1000 * self.tries, 4000)); return;
       }
-      if (!S.session) { // never connected to a room: report and stop (one retry: free servers need time to wake)
-        if (self.tries === 1 && self.queue.length) { setTimeout(self.open, 1500); return; }
-        if (self.queue.length || self.tries >= 1) { self.closed = true; banner(''); toast(t('connFail')); S.net = null; return; }
+      if (!S.session) { // room create/join not connected yet: a sleeping free server can take ~60s to wake - keep retrying with a clear banner instead of dying after one retry
+        if (self.queue.length) {
+          if (self.tries > 14) { self.closed = true; banner(''); queueUi(false); toast(t('connFail')); S.net = null; return; }
+          banner(t('waking'));
+          setTimeout(self.open, Math.min(1000 * self.tries, 5000));
+          return;
+        }
+        if (self.tries >= 1) { self.closed = true; banner(''); toast(t('connFail')); S.net = null; return; }
       }
       banner(t('reconnecting'));
       if (self.tries > 40) { self.closed = true; S.net = null; S.session = null; set('session', ''); banner(''); toast(t('connFail')); goHome(); return; }
@@ -1752,15 +1757,14 @@
     } catch (e) {}
   }
   function paintLive() {
-    var n = LIVE.n == null ? '·' : String(Math.max(1, LIVE.n));
+    var n = LIVE.n == null ? '·' : String(LIVE.n);
     ['livecnt', 'on-live-n'].forEach(function (id) { if ($(id)) $(id).textContent = n; });
     if ($('on-rooms')) $('on-rooms').textContent = LIVE.r == null ? '·' : LIVE.r;
     if ($('on-friends-on')) $('on-friends-on').textContent = Soc.friends.filter(function (f) { return f.on; }).length;
   }
   function buildOrbit() {
-    var o = $('orbit'); if (!o || o.children.length) return;
-    var ids = ['fox', 'panda', 'cat', 'lion', 'frog', 'owl'];
-    ids.forEach(function (id, i) { var w = document.createElement('div'); w.className = 'o'; w.style.setProperty('--a', (i * 60) + 'deg'); var in2 = document.createElement('div'); in2.appendChild(avNode(null, id, 'av', 'a:' + id)); w.appendChild(in2); o.appendChild(w); });
+    // no decorative avatars: only real, connected people may look like players
+    var o = $('orbit'); if (o) { o.innerHTML = ''; o.style.display = 'none'; }
   }
   function paintOnlineFriends() {
     var r = $('on-fr-av'); if (!r) return; r.innerHTML = '';

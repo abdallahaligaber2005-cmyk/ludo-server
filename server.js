@@ -124,7 +124,7 @@ const server = http.createServer((req, res) => {
     res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' });
     return res.end('<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Ludo</title><body style="margin:0;background:#0f1222;color:#fff;font-family:system-ui;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;gap:18px"><h2>Ludo</h2><div id=b></div><p id=m style="opacity:.7"></p><script src="https://accounts.google.com/gsi/client" async defer></script><script>var CID=' + JSON.stringify(GOOGLE_CLIENT_ID) + ';function init(){if(!window.google||!google.accounts){return setTimeout(init,200)}google.accounts.id.initialize({client_id:CID,callback:function(r){document.getElementById("m").textContent="...";location.href="ludo://auth?c="+encodeURIComponent(r.credential)}});google.accounts.id.renderButton(document.getElementById("b"),{theme:"filled_blue",size:"large",shape:"pill",text:"continue_with"})}init()</script>');
   }
-  if (u === '/health') { res.writeHead(200, { 'content-type': 'application/json', 'access-control-allow-origin': '*' }); return res.end(JSON.stringify({ ok: true, rooms: rooms.size, online: wss.clients.size, v: '1.8', google: !!GOOGLE_CLIENT_ID })); }
+  if (u === '/health') { res.writeHead(200, { 'content-type': 'application/json', 'access-control-allow-origin': '*' }); const qn = {}; Object.keys(QMODES).forEach(md => { qn[md] = queue.filter(q => q.mode === md).length; }); return res.end(JSON.stringify({ ok: true, rooms: rooms.size, online: wss.clients.size, v: '1.9', google: !!GOOGLE_CLIENT_ID, qn })); }
   if (u === '/') u = '/index.html';
   const f = path.normalize(path.join(WEB, u));
   if (EMBED[u] && !fs.existsSync(f)) { res.writeHead(200, { 'content-type': EMBED[u][0], 'cache-control': 'no-cache' }); return res.end(Buffer.from(EMBED[u][1], 'base64')); }
@@ -292,9 +292,12 @@ function rankMatch(room) {
     const pk = pairKey(sorted[x], sorted[y]);
     xpPair.set(pk, (xpPair.get(pk) || 0) + 1); if (rankOk) rankPair.set(pk, (rankPair.get(pk) || 0) + 1);
   }
-  const winI = g.winners && g.winners[0], winner = hs.find(h => h.i === winI);
+  const winI = g.winners && g.winners[0];
+  const isTeams = room.mode === 'teams', winTeam = isTeams && winI != null ? winI % 2 : -1;
   uniq.forEach(k => {
-    const a = ensure(accounts[k]), won = winner && winner.k === k;
+    const a = ensure(accounts[k]);
+    const me = hs.find(h => h.k === k);
+    const won = isTeams ? (me && winI != null && me.i % 2 === winTeam) : (me && me.i === winI);
     a.games++; a.xp += 10 + (won ? 25 : 0); if (won) a.wins++;
     a.ws = won ? (a.ws || 0) + 1 : 0; a.bws = Math.max(a.bws || 0, a.ws);
     const wk = weekKey(), mo = monthKey(); a.per = a.per || {};
@@ -304,9 +307,13 @@ function rankMatch(room) {
     const before = a.rating;
     if (rankOk) {
       a.rgames++;
-      const others = uniq.filter(x => x !== k), opp = others.reduce((t, x) => t + ensure(accounts[x]).rating, 0) / others.length;
-      const exp = 1 / (1 + Math.pow(10, (opp - a.rating) / 400));
-      a.rating = Math.max(100, Math.round(a.rating + 24 * ((won ? 1 : 0) - exp)));
+      let score;
+      if (isTeams) score = won ? 1 : 0;
+      else if (g.colors.length > 2) score = (g.colors.length - 1 - g.winners.indexOf(me.i)) / (g.colors.length - 1); // FFA: 1st = 1, last = 0
+      else score = won ? 1 : 0;
+      const others = uniq.filter(x => x !== k);
+      const exp = others.reduce((t, x) => t + 1 / (1 + Math.pow(10, (ensure(accounts[x]).rating - a.rating) / 400)), 0) / others.length;
+      a.rating = Math.max(100, Math.round(a.rating + 24 * (score - exp)));
     }
     const dr = a.rating - before; a.per.wp += dr; a.per.mp += dr;
     a.hist = a.hist || []; a.hist.unshift({ ts: Date.now(), won: !!won, ranked: rankOk, dr, opp: uniq.filter(x => x !== k).map(x => accounts[x].u) }); if (a.hist.length > 30) a.hist.length = 30;
@@ -333,8 +340,10 @@ function leaderboard(kind) {
   lbCaches[kind] = { at: Date.now(), rows }; return rows;
 }
 
-/* matchmaking queue */
-const queue = []; // {conn, k, name, ts, ip, av}
+/* matchmaking queue: one pool, entries carry a mode.
+   modes: '1v1' (2 players), '2v2' (4 players, teams 0+2 vs 1+3), 'ffa4' (4-player free-for-all). */
+const QMODES = { '1v1': { n: 2, teams: false }, '2v2': { n: 4, teams: true }, 'ffa4': { n: 4, teams: false } };
+const queue = []; // {conn, k, name, ts, ip, av, mode}
 const QUEUE_BOT_MS = +process.env.QUEUE_BOT_SEC ? +process.env.QUEUE_BOT_SEC * 1000 : 35000; // wait this long for a human before filling with bots
 function qRemove(conn) { const i = queue.findIndex(q => q.conn === conn); if (i >= 0) queue.splice(i, 1); }
 function newRoom(opts) {
@@ -346,31 +355,72 @@ function seat(r, q) {
   const res = r.join(q.conn, q.name, null, prof); if (res.err) return false;
   q.conn.setRoom(r); q.conn.send({ t: 'joined', code: r.code, secret: res.player.secret, ice: ICE, matched: true }); r.sendAvs(q.conn); return true;
 }
+function blockedPair(A, B) { return !!(A.k && B.k && (accounts[A.k].blocked.includes(B.k) || accounts[B.k].blocked.includes(A.k))); }
+function startMatch(group, mode, ranked) {
+  const def = QMODES[mode];
+  // shuffle seats so team composition (players 0+2 vs 1+3) is random
+  const seats = group.slice();
+  for (let i = seats.length - 1; i > 0; i--) { const j = crypto.randomInt(i + 1); const t = seats[i]; seats[i] = seats[j]; seats[j] = t; }
+  const r = newRoom({ ranked, mode: def.teams ? 'teams' : 'classic', matchMode: mode });
+  seats.forEach(q => seat(r, q)); r.broadcast(); r.schedule();
+  group.forEach(q => { try { q.conn.send({ t: 'matched', ranked, mode }); } catch (e) {} });
+  setTimeout(() => { if (r.phase === 'lobby' && r.players.length >= 2) { r.handle(seats[0].conn, { t: 'start' }); } }, 3500);
+}
 function qTick() {
   const now = Date.now();
-  for (let i = 0; i < queue.length; i++) for (let j = i + 1; j < queue.length; j++) {
-    const A = queue[i], B = queue[j]; if (!A || !B) continue;
-    if (A.k && A.k === B.k) continue;
-    const wait = (now - Math.min(A.ts, B.ts)) / 1000, ra = A.k ? accounts[A.k].rating : 1000, rb = B.k ? accounts[B.k].rating : 1000;
-    if (Math.abs(ra - rb) > 150 + 60 * wait) continue;
-    if (A.k && B.k && (accounts[A.k].blocked.includes(B.k) || accounts[B.k].blocked.includes(A.k))) continue;
-    const ranked = !!(A.k && B.k && A.ip !== B.ip);
-    queue.splice(j, 1); queue.splice(i, 1);
-    const r = newRoom({ ranked });
-    seat(r, A); seat(r, B); r.broadcast(); r.schedule();
-    A.conn.send({ t: 'matched', ranked }); B.conn.send({ t: 'matched', ranked });
-    setTimeout(() => { if (r.phase === 'lobby' && r.players.length >= 2) { r.handle(A.conn, { t: 'start' }); } }, 3500);
-    i = -1; break;
+  let again = true;
+  while (again) {
+    again = false;
+    // 1v1: pair two compatible players (rating window widens with wait)
+    outer: for (let i = 0; i < queue.length; i++) for (let j = i + 1; j < queue.length; j++) {
+      const A = queue[i], B = queue[j]; if (!A || !B) continue;
+      if (A.mode !== '1v1' || B.mode !== '1v1') continue;
+      if (A.k && A.k === B.k) continue;
+      const wait = (now - Math.min(A.ts, B.ts)) / 1000, ra = A.k ? accounts[A.k].rating : 1000, rb = B.k ? accounts[B.k].rating : 1000;
+      if (Math.abs(ra - rb) > 150 + 60 * wait) continue;
+      if (blockedPair(A, B)) continue;
+      const ranked = !!(A.k && B.k && A.ip !== B.ip);
+      queue.splice(j, 1); queue.splice(i, 1);
+      startMatch([A, B], '1v1', ranked);
+      again = true; break outer;
+    }
+    if (again) continue;
+    // group modes: gather 4 compatible players around the oldest waiter
+    for (const mode of ['2v2', 'ffa4']) {
+      const cand = queue.filter(q => q.mode === mode).sort((a, b) => a.ts - b.ts);
+      if (cand.length < 4) continue;
+      const A = cand[0], ra = A.k ? accounts[A.k].rating : 1000, wait = (now - A.ts) / 1000;
+      const group = [A];
+      for (let c = 1; c < cand.length && group.length < 4; c++) {
+        const B = cand[c];
+        if (B.k && group.some(g => g.k === B.k)) continue;
+        const rb = B.k ? accounts[B.k].rating : 1000;
+        if (Math.abs(ra - rb) > 150 + 60 * wait) continue;
+        if (group.some(g => blockedPair(g, B))) continue;
+        group.push(B);
+      }
+      if (group.length < 4) continue;
+      const ranked = group.every(g => g.k) && group.every((g, gi) => group.every((h, hi) => hi <= gi || g.ip !== h.ip));
+      group.forEach(g => queue.splice(queue.indexOf(g), 1));
+      startMatch(group, mode, ranked);
+      again = true;
+    }
   }
+  // bot fill: a player waiting past QUEUE_BOT_MS gets a bot-filled game (unranked)
   for (let i = queue.length - 1; i >= 0; i--) {
     const q = queue[i]; if (now - q.ts < QUEUE_BOT_MS) continue;
     queue.splice(i, 1);
-    const r = newRoom({ ranked: false });
-    if (seat(r, q)) { r.broadcast(); q.conn.send({ t: 'matched', ranked: false, bots: true }); r.handle(q.conn, { t: 'addBot' }); r.handle(q.conn, { t: 'addBot' }); r.handle(q.conn, { t: 'addBot' }); setTimeout(() => { if (r.phase === 'lobby') r.handle(q.conn, { t: 'start' }); }, 2500); }
+    const mode = QMODES[q.mode] ? q.mode : '1v1', def = QMODES[mode];
+    const r = newRoom({ ranked: false, mode: def.teams ? 'teams' : 'classic', matchMode: mode });
+    if (seat(r, q)) {
+      r.broadcast(); q.conn.send({ t: 'matched', ranked: false, bots: true, mode });
+      for (let b = 0; b < def.n - 1; b++) r.handle(q.conn, { t: 'addBot' });
+      setTimeout(() => { if (r.phase === 'lobby') r.handle(q.conn, { t: 'start' }); }, 2500);
+    }
   }
 }
 setInterval(qTick, 1000);
-setInterval(() => { if (!queue.length) return; const n = queue.length; queue.forEach(q => { try { q.conn.send({ t: 'qstat', n, waited: Math.round((Date.now() - q.ts) / 1000), botIn: Math.max(0, Math.round((QUEUE_BOT_MS - (Date.now() - q.ts)) / 1000)) }); } catch (e) {} }); }, 3000);
+setInterval(() => { if (!queue.length) return; queue.forEach(q => { const n = queue.filter(x => x.mode === q.mode).length; try { q.conn.send({ t: 'qstat', n, waited: Math.round((Date.now() - q.ts) / 1000), botIn: Math.max(0, Math.round((QUEUE_BOT_MS - (Date.now() - q.ts)) / 1000)) }); } catch (e) {} }); }, 3000);
 
 if (process.env.LUDO_TEST) global.__t = { rankMatch, accounts, rankPair };
 const SOC = new Set(['prof', 'hello', 'me', 'fadd', 'facc', 'fdec', 'frem', 'fblock', 'funblock', 'invite', 'daily', 'qm', 'qcancel', 'lb']);
@@ -383,8 +433,9 @@ function handleSocial(conn, m, ip) {
     const k = a0 ? key(a0.u) : null;
     if (k) for (let i = queue.length - 1; i >= 0; i--) if (queue[i].k === k) { try { queue[i].conn.send({ t: 'qcancelled' }); } catch (e) {} queue.splice(i, 1); } // same account on a second device: newest wins
     if (queue.length > 500) return out({ err: 'busy' }) || true;
-    queue.push({ conn, k, name: String(m.name || 'Player').slice(0, 14), ts: Date.now(), ip, av: validAvatar(m.av) });
-    conn.send({ t: 'qmres', ok: true, ranked: !!k }); return true;
+    const mode = QMODES[m.mode] ? m.mode : '1v1';
+    queue.push({ conn, k, name: String(m.name || 'Player').slice(0, 14), ts: Date.now(), ip, av: validAvatar(m.av), mode });
+    conn.send({ t: 'qmres', ok: true, ranked: !!k, mode }); return true;
   }
   if (m.t === 'qcancel') { qRemove(conn); out({ ok: true }); return true; }
   if (m.t === 'lb') { const rows = leaderboard(m.kind); out({ kind: m.kind || 'global', rows, me: a0 ? rows.findIndex(r => r.u === a0.u) + 1 : 0 }); return true; }
@@ -459,7 +510,7 @@ wss.on('connection', (ws, req) => {
   ws.on('message', (raw) => {
     const now = Date.now();
     const isRtc = raw.length < 9000 && raw.indexOf('"rtc"') > 0 && raw.indexOf('"t":"rtc"') >= 0;
-    if (!isRtc) { if (now - last < 1000) burst++; else burst = 0; last = now; if (burst > 20) return; }
+    if (!isRtc && !process.env.LUDO_TEST) { if (now - last < 1000) burst++; else burst = 0; last = now; if (burst > 20) return; }
     let m; try { m = JSON.parse(raw.toString()); } catch (e) { return; }
     if (!m || typeof m.t !== 'string') return;
     if (raw.length > 2000 && !(m.t === 'google' || m.t === 'create' || m.t === 'join' || m.t === 'register' || m.t === 'setavatar' || m.t === 'rtc')) return;

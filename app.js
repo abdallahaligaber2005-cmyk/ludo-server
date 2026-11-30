@@ -505,10 +505,10 @@
   function confetti() {
     var cv = document.getElementById('confetti'); if (!cv) { cv = document.createElement('canvas'); cv.id = 'confetti'; document.body.appendChild(cv); }
     var w = cv.width = innerWidth, h = cv.height = innerHeight, c = cv.getContext('2d'), cols = ['#e5483b', '#3aa655', '#3b7bd8', '#f2b632', '#fff3dc'];
-    var P = []; for (var i = 0; i < 140; i++) P.push({ x: Math.random() * w, y: -20 - Math.random() * h * 0.6, vx: (Math.random() - .5) * 2, vy: 2 + Math.random() * 3.5, r: Math.random() * 6, vr: (Math.random() - .5) * .3, s: 6 + Math.random() * 7, c: cols[i % 5] });
+    var P = []; for (var i = 0; i < 80; i++) P.push({ x: Math.random() * w, y: -20 - Math.random() * h * 0.6, vx: (Math.random() - .5) * 2, vy: 2 + Math.random() * 3.5, r: Math.random() * 6, vr: (Math.random() - .5) * .3, s: 6 + Math.random() * 7, c: cols[i % 5] });
     var t0 = Date.now(); cv.style.display = 'block';
     (function f() { c.clearRect(0, 0, w, h); var alive = 0; P.forEach(function (p) { p.x += p.vx; p.y += p.vy; p.r += p.vr; if (p.y < h + 20) alive++; c.save(); c.translate(p.x, p.y); c.rotate(p.r); c.fillStyle = p.c; c.fillRect(-p.s / 2, -p.s / 4, p.s, p.s / 2); c.restore(); });
-      if (alive && Date.now() - t0 < 6000) requestAnimationFrame(f); else { c.clearRect(0, 0, w, h); cv.style.display = 'none'; } })();
+      if (alive && Date.now() - t0 < 4000) requestAnimationFrame(f); else { c.clearRect(0, 0, w, h); cv.style.display = 'none'; } })();
   }
 
 
@@ -881,8 +881,8 @@
     var av = myAvatar(); if (av) base.av = av;
     var firstMsg = Object.assign({}, base, first); if (first && first.t === 'qm') S.net.resend = firstMsg;
     S.net.send(firstMsg);
-    // clear connecting banner once state arrives
-    var chk = setInterval(function () { if (S.view || !S.net) { banner(''); clearInterval(chk); } }, 300);
+    // clear connecting banner as soon as the socket is open (a live queue must never look stuck)
+    var chk = setInterval(function () { if (!S.net) { clearInterval(chk); return; } var open = S.net.ws && S.net.ws.readyState === 1; if (S.view || open) { banner(''); clearInterval(chk); } }, 300);
   }
   function startLocal(nbots) {
     S.mode = 'local'; S.session = null;
@@ -907,7 +907,7 @@
   }
 
   /* ---------- v1.9.3: reconnect resync + hidden debug panel (background music removed entirely: only short WebAudio sound effects remain) ---------- */
-  var APPV = '1.9.3';
+  var APPV = '1.9.4';
   var DBG = { errs: [] };
   function dbgLog(x) { DBG.errs.push(String(x).slice(0, 300)); if (DBG.errs.length > 8) DBG.errs.shift(); }
   window.addEventListener('error', function (e) { dbgLog((e.message || 'err') + ' @' + (e.filename || '').split('/').pop() + ':' + e.lineno); });
@@ -1630,9 +1630,9 @@
     } catch (e) {}
     // timer bar
     setInterval(function () {
-      var s = S.view, bar = $('timerbar'); if (!s || s.phase !== 'playing' || !s.turnEnds || S.mode === 'local') { bar.style.width = '0'; return; }
+      var s = S.view, bar = $('timerbar'); if (!s || s.phase !== 'playing' || !s.turnEnds || S.mode === 'local') { bar.style.transform = 'scaleX(0)'; return; }
       var skew = Date.now() - s.now, rem = s.turnEnds + skew - Date.now(), tot = 45000;
-      bar.style.width = Math.max(0, Math.min(100, rem / tot * 100)) + '%';
+      bar.style.transform = 'scaleX(' + Math.max(0, Math.min(1, rem / tot)) + ')';
     }, 250);
     initSocial();
     // android back button

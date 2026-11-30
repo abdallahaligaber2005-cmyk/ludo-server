@@ -65,6 +65,7 @@
     this.graceMs = opts.graceMs || 8000;
     this.botMs = opts.botMs || 900;
     this.autoMs = opts.autoMs || 1000;
+    this.noBots = !!opts.noBots;  // online rooms: real players only, the host can never add bots
     this.players = [];
     this.phase = 'lobby';
     this.game = null;
@@ -132,6 +133,7 @@
     switch (m.t) {
       case 'addBot':
         if (this.phase !== 'lobby' || idx !== this.hostIdx()) return;
+        if (this.noBots) return this.err(conn, 'nobots');
         if (this.players.length >= MAX) return this.err(conn, 'full');
         var n = this.players.filter(function (x) { return x.bot; }).length + 1;
         this.players.push({ name: 'Bot ' + n, bot: true, conn: null, av: 'e:' + ['🤖', '👾', '🧠'][(n - 1) % 3], avId: 'bot' + ((n - 1) % 3) });

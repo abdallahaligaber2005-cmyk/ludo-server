@@ -596,7 +596,7 @@ wss.on('connection', (ws, req) => {
 setInterval(() => { wss.clients.forEach(ws => { if (!ws.isAlive) return ws.terminate(); ws.isAlive = false; ws.ping(); }); }, 10000);
 setInterval(() => {
   const now = Date.now();
-  for (const [c, r] of rooms) if (r.isEmpty() && now - r.touched > 15 * 60 * 1000) { r.destroy(); rooms.delete(c); }
+  for (const [c, r] of rooms) if (r.isEmpty() && now - r.touched > 5 * 60 * 1000) { r.destroy(); rooms.delete(c); }
 }, 60000);
 
 Promise.race([loadAccounts(), new Promise(r => setTimeout(r, 9000))]).then(() => { Object.keys(accounts).forEach(k => ensure(accounts[k])); server.listen(PORT, () => console.log('Ludo server on :' + PORT)); });

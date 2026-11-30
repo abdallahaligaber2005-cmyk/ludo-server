@@ -3,8 +3,18 @@
   var E = window.LudoEngine, R = window.LudoRoom;
   var $ = function (id) { return document.getElementById(id); };
   var NS = 'http://www.w3.org/2000/svg';
-  var COLORS = ['#ef4444', '#22c55e', '#facc15', '#3b82f6'];
-  var COLORS_DARK = ['#b91c1c', '#15803d', '#a16207', '#1d4ed8'];
+  var SCHEMES = {
+    classic: ['#ef4444', '#22c55e', '#facc15', '#3b82f6'],
+    pastel: ['#ff8fa3', '#8ee3a9', '#ffe28a', '#8fb8ff'],
+    vivid: ['#ff1f4b', '#00d65a', '#ffc400', '#1f6bff'],
+    cb: ['#d55e00', '#009e73', '#f0e442', '#0072b2']
+  };
+  var THEMES = ['classic', 'neon', 'wood', 'ocean', 'candy'];
+  var THEME_PV = { classic: ['#f4f5ff', '#1a1f3f'], neon: ['#161a3a', '#00e5ff'], wood: ['#ecd3a4', '#7a4e2d'], ocean: ['#dbf4ff', '#0b4a6b'], candy: ['#ffffff', '#ffc9e2'] };
+  var COLORS = SCHEMES.classic.slice(), COLORS_DARK = [];
+  function shade(hex, k) { var n = parseInt(hex.slice(1), 16), r = n >> 16, g = (n >> 8) & 255, b = n & 255; function f(c) { return Math.max(0, Math.min(255, Math.round(k < 0 ? c * (1 + k) : c + (255 - c) * k))); } return '#' + ((1 << 24) | (f(r) << 16) | (f(g) << 8) | f(b)).toString(16).slice(1); }
+  function setScheme(id) { var a = SCHEMES[id] || SCHEMES.classic; for (var i = 0; i < 4; i++) { COLORS[i] = a[i]; COLORS_DARK[i] = shade(a[i], -0.35); } }
+  setScheme('classic');
 
   /* ---------- i18n ---------- */
   var I = {
@@ -17,12 +27,19 @@
       yourTurnRoll: 'دورك، ارمي النرد', yourTurnMove: 'اختار الحجر اللي هتحركه', turnOf: 'دور', waiting: 'بيلعب…',
       rolled: 'طلع', noMove: 'مفيش حركة متاحة', tripleSix: 'ثلاث ستات ورا بعض، الدور ضاع',
       captured: 'أكلت حجر!', finished: 'حجر وصل البيت!', extra: 'دور إضافي',
-      connecting: 'بيتصل بالسيرفر…', waking: 'السيرفر بيصحى (ممكن ياخد دقيقة)…', reconnecting: 'انقطع الاتصال، بحاول أرجع…', connFail: 'مش قادر أوصل للسيرفر. اتأكد من العنوان في إعدادات السيرفر.',
+      connecting: 'بيتصل بالسيرفر…', reconnecting: 'انقطع الاتصال، بحاول أرجع…', connFail: 'مش قادر أوصل للسيرفر. اتأكد من العنوان في إعدادات السيرفر.',
       noServer: 'اكتب عنوان السيرفر الأول (إعدادات السيرفر).', noroom: 'الغرفة مش موجودة', full: 'الغرفة مليانة', started: 'اللعبة بدأت بالفعل',
       noresume: 'الغرفة انتهت', need2: 'لازم لاعبين على الأقل', illegal: 'حركة غير مسموحة', kicked: 'تم إخراجك من الغرفة',
       enterCode: 'اكتب كود الغرفة (4 حروف)', winner: 'الفائز', gameOver: 'انتهت اللعبة', place: 'المركز',
       copied: 'اتنسخ الكود', shareMsg: 'تعالى العب لودو معايا! كود الغرفة: ', srvOk: 'السيرفر شغال ✓', srvBad: 'السيرفر مش بيرد', srvChecking: 'بيجرب الاتصال…',
-      finTxt: 'وصل', leaveQ: 'تخرج من اللعبة؟ كمبيوتر هيكمل مكانك.', offline: 'بدون إنترنت', you2: '(أنت)'
+      finTxt: 'وصل', leaveQ: 'تخرج من اللعبة؟ كمبيوتر هيكمل مكانك.', offline: 'بدون إنترنت', you2: '(أنت)',
+      profile: 'الحساب', pickAvatar: 'اختار صورتك', uploadPhoto: 'ارفع صورة', avatarHint: 'الصورة بتتصغر تلقائيًا وبتظهر للاعبين في الغرفة.',
+      accountTitle: 'حساب اللعب أونلاين', signIn: 'تسجيل الدخول', signUp: 'حساب جديد', signOut: 'تسجيل الخروج',
+      accountHint: 'اسم المستخدم 3 إلى 14 حرف أو رقم. كلمة السر 4 حروف على الأقل. اللعب بدون حساب متاح كضيف.',
+      userPh: 'اسم المستخدم', passPh: 'كلمة السر', guest: 'ضيف', guestSub: 'سجّل أو أنشئ حساب', signedAs: 'مسجّل باسم', tapProfile: 'اضغط لتغيير الصورة',
+      settings: 'الإعدادات', theme: 'الثيم', scheme: 'ألوان الأحجار', looks: 'الشكل', on3d: 'ثلاثي الأبعاد', off3d: 'عادي (أخف)', mode: 'الوضع', dark: 'داكن', light: 'فاتح', language: 'اللغة', soundL: 'الصوت', on: 'شغال', off: 'مقفول',
+      chat: 'الدردشة', send: 'إرسال', report: 'إبلاغ', cancel: 'إلغاء', mute: 'كتم', unmute: 'إلغاء الكتم', chatPh: 'اكتب رسالة…', muted: 'تم كتمك مؤقتًا', slow: 'براحة شوية، رسائل كتير', reported: 'تم الإبلاغ، شكرًا', muteDone: 'تم الكتم', unmuteDone: 'تم إلغاء الكتم',
+      taken: 'اسم المستخدم محجوز', wrongpass: 'كلمة السر غلط', nouser: 'الحساب غير موجود', badname: 'اسم غير صالح (3-14 حرف/رقم)', badpass: 'كلمة السر قصيرة (4 على الأقل)', rate: 'محاولات كتير، استنى شوية', badavatar: 'الصورة غير صالحة', loggedIn: 'تم تسجيل الدخول', created: 'تم إنشاء الحساب', waking: 'السيرفر بيصحى، ممكن ياخد حوالي نص دقيقة…', th_classic: 'كلاسيك', th_neon: 'نيون', th_wood: 'خشب', th_ocean: 'محيط', th_candy: 'حلوى', sc_classic: 'كلاسيك', sc_pastel: 'باستيل', sc_vivid: 'ساطع', sc_cb: 'واضح للألوان'
     },
     en: {
       yourName: 'Your name', createRoom: 'Create room', join: 'Join', or: 'or', playBots: 'Play vs computer',
@@ -33,12 +50,19 @@
       yourTurnRoll: 'Your turn, roll the dice', yourTurnMove: 'Pick a token to move', turnOf: 'Turn:', waiting: 'is playing…',
       rolled: 'Rolled', noMove: 'No move available', tripleSix: 'Three sixes in a row, turn lost',
       captured: 'Captured a token!', finished: 'A token got home!', extra: 'Extra turn',
-      connecting: 'Connecting…', waking: 'Server is waking up (up to a minute)…', reconnecting: 'Connection lost, reconnecting…', connFail: 'Cannot reach the server. Check the address in Server settings.',
+      connecting: 'Connecting…', reconnecting: 'Connection lost, reconnecting…', connFail: 'Cannot reach the server. Check the address in Server settings.',
       noServer: 'Enter the server address first (Server settings).', noroom: 'Room not found', full: 'Room is full', started: 'Game already started',
       noresume: 'That room has ended', need2: 'Need at least 2 players', illegal: 'Illegal move', kicked: 'You were removed from the room',
       enterCode: 'Enter the 4-letter room code', winner: 'Winner', gameOver: 'Game over', place: 'Place',
       copied: 'Code copied', shareMsg: 'Come play Ludo with me! Room code: ', srvOk: 'Server is up ✓', srvBad: 'Server not responding', srvChecking: 'Testing…',
-      finTxt: 'home', leaveQ: 'Leave the game? A bot will take your place.', offline: 'Offline', you2: '(you)'
+      finTxt: 'home', leaveQ: 'Leave the game? A bot will take your place.', offline: 'Offline', you2: '(you)',
+      profile: 'Account', pickAvatar: 'Pick your picture', uploadPhoto: 'Upload photo', avatarHint: 'Photos are shrunk automatically and shown to players in your room.',
+      accountTitle: 'Online play account', signIn: 'Sign in', signUp: 'Create account', signOut: 'Sign out',
+      accountHint: 'Username: 3 to 14 letters or digits. Password: 4+ characters. You can also play as a guest.',
+      userPh: 'Username', passPh: 'Password', guest: 'Guest', guestSub: 'Sign in or create an account', signedAs: 'Signed in as', tapProfile: 'Tap to change picture',
+      settings: 'Settings', theme: 'Theme', scheme: 'Token colors', looks: 'Look', on3d: '3D', off3d: 'Flat (lighter)', mode: 'Mode', dark: 'Dark', light: 'Light', language: 'Language', soundL: 'Sound', on: 'On', off: 'Off',
+      chat: 'Chat', send: 'Send', report: 'Report', cancel: 'Cancel', mute: 'Mute', unmute: 'Unmute', chatPh: 'Type a message…', muted: 'You are muted for a while', slow: 'Slow down, too many messages', reported: 'Reported, thanks', muteDone: 'Muted', unmuteDone: 'Unmuted',
+      taken: 'Username already taken', wrongpass: 'Wrong password', nouser: 'Account not found', badname: 'Invalid name (3-14 letters/digits)', badpass: 'Password too short (min 4)', rate: 'Too many tries, wait a bit', badavatar: 'Invalid image', loggedIn: 'Signed in', created: 'Account created', waking: 'Server is waking up, this can take about 30 seconds…', th_classic: 'Classic', th_neon: 'Neon', th_wood: 'Wood', th_ocean: 'Ocean', th_candy: 'Candy', sc_classic: 'Classic', sc_pastel: 'Pastel', sc_vivid: 'Vivid', sc_cb: 'Colorblind'
     }
   };
   var CN = { ar: ['أحمر', 'أخضر', 'أصفر', 'أزرق'], en: ['Red', 'Green', 'Yellow', 'Blue'] };
@@ -48,6 +72,9 @@
   function set(k, v) { try { ls.setItem('ludo.' + k, v); } catch (e) {} }
   var lang = get('lang', (navigator.language || 'ar').toLowerCase().indexOf('ar') === 0 ? 'ar' : 'en');
   var theme = get('theme', 'dark');
+  var board = get('board', 'classic'), scheme = get('scheme', 'classic'), d3 = get('d3', '1') === '1';
+  if (THEMES.indexOf(board) < 0) board = 'classic'; if (!SCHEMES[scheme]) scheme = 'classic';
+  setScheme(scheme);
   var sound = get('sound', '1') === '1';
   function t(k) { return (I[lang] && I[lang][k]) || k; }
 
@@ -58,7 +85,9 @@
     snd: '<svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/></svg>',
     mute: '<svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M17 9l5 6M22 9l-5 6"/></svg>',
     back: '<svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>',
-    close: '<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>'
+    close: '<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+    chat: '<svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg>',
+    gear: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg>'
   };
 
   /* ---------- toast / banner ---------- */
@@ -93,6 +122,8 @@
     document.documentElement.lang = lang;
     document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
     document.body.classList.toggle('light', theme === 'light');
+    document.body.classList.toggle('d3', d3);
+    THEMES.forEach(function (x) { document.body.classList.toggle('th-' + x, x === board); });
     var mt = document.querySelector('meta[name=theme-color]'); if (mt) mt.content = theme === 'light' ? '#eef1ff' : '#0f1222';
     document.querySelectorAll('[data-i]').forEach(function (el) { el.textContent = t(el.getAttribute('data-i')); });
     $('b-again').textContent = t('again');
@@ -100,23 +131,31 @@
     $('name').placeholder = t('yourName');
     ['b-bots-back', 'b-lobby-leave', 'b-game-leave'].forEach(function (id, i) { $(id).innerHTML = i === 0 ? ICON.back : ICON.close; });
     if ($('b-bots-back')) $('b-bots-back').innerHTML = '<span style="display:inline-block;transform:scaleX(' + (lang === 'ar' ? -1 : 1) + ')">' + ICON.back + '</span>';
-    if (S.view) renderView();
+    $('p-user').placeholder = t('userPh'); $('p-pass').placeholder = t('passPh'); $('cin').placeholder = t('chatPh');
+    ['b-prof-back', 'b-set-back'].forEach(function (id) { $(id).innerHTML = '<span style="display:inline-block;transform:scaleX(' + (lang === 'ar' ? -1 : 1) + ')">' + ICON.back + '</span>'; });
+    $('b-chat-close').innerHTML = ICON.close;
+    buildSettings(); renderAcct(); buildReacts();
+    if (pawnsFor !== scheme) buildDefs();
+    if (S.view) { B.built = false; renderView(); }
   }
   function buildTools(id) {
     var el = $(id); if (!el) return;
     el.innerHTML = '';
-    function mk(html, fn, label) { var b = document.createElement('button'); b.className = 'tbtn'; b.innerHTML = html; b.setAttribute('aria-label', label); b.onclick = fn; el.appendChild(b); }
+    function mk(html, fn, label) { var b = document.createElement('button'); b.className = 'tbtn'; b.innerHTML = html; b.setAttribute('aria-label', label); b.onclick = fn; el.appendChild(b); return b; }
     mk('<span style="font-size:13px;font-weight:800">' + (lang === 'ar' ? 'EN' : 'ع') + '</span>', function () { lang = lang === 'ar' ? 'en' : 'ar'; set('lang', lang); applySettings(); }, 'language');
     mk(theme === 'dark' ? ICON.sun : ICON.moon, function () { theme = theme === 'dark' ? 'light' : 'dark'; set('theme', theme); applySettings(); }, 'theme');
     mk(sound ? ICON.snd : ICON.mute, function () { sound = !sound; set('sound', sound ? '1' : '0'); applySettings(); }, 'sound');
+    if (id === 'tools-home') mk(ICON.gear, function () { show('settings'); }, 'settings');
+    if (id === 'tools-lobby' || id === 'tools-game') { var cb = mk(ICON.chat, openChat, 'chat'); cb.id = 'chatbtn-' + id; cb.classList.toggle('hidden', S.mode !== 'online'); var bd = document.createElement('span'); bd.className = 'badge hidden'; cb.appendChild(bd); }
   }
 
   /* ---------- screens ---------- */
-  var screens = ['home', 'bots', 'lobby', 'game'];
-  function show(n) { screens.forEach(function (s) { $('s-' + s).classList.toggle('hidden', s !== n); }); S.screen = n; }
+  var screens = ['home', 'bots', 'lobby', 'game', 'profile', 'settings'];
+  function show(n) { screens.forEach(function (s) { $('s-' + s).classList.toggle('hidden', s !== n); }); S.screen = n; if (n === 'lobby' || n === 'game') updateChatBtns(); if (n === 'profile') renderProfile(); }
 
   /* ---------- state ---------- */
-  var S = { screen: 'home', view: null, net: null, mode: null, session: null };
+  var S = { screen: 'home', view: null, net: null, mode: null, session: null, avs: {}, chat: [], unread: 0 };
+  var pawnsFor = null;
 
   /* ---------- networking ---------- */
   function serverUrl() {
@@ -135,10 +174,10 @@
       var ws;
       try { ws = new WebSocket(self.url); } catch (e) { return self.fail(); }
       self.ws = ws;
-      var timeout = setTimeout(function () { try { ws.close(); } catch (e) {} }, 20000);
+      var timeout = setTimeout(function () { try { ws.close(); } catch (e) {} }, 35000);
       ws.onopen = function () {
         clearTimeout(timeout);
-        var was = self.tries; self.tries = 0; banner(''); clearInterval(self.ka); self.ka = setInterval(function () { self.send({ t: 'ping' }); }, 25000);
+        var was = self.tries; self.tries = 0; banner('');
         var q = self.queue; self.queue = []; q.forEach(function (m) { self.send(m); });
         if (S.session && S.session.code && S.session.secret && !q.length) self.send({ t: 'resume', code: S.session.code, secret: S.session.secret });
       };
@@ -148,9 +187,9 @@
     };
     this.fail = function () {
       self.tries++;
-      if (!S.session) { // first connect: a free host may be waking up (up to ~1 min), so retry a few times
-        if (self.tries >= 9) { self.closed = true; banner(''); toast(t('connFail')); S.net = null; return; }
-        banner(t('waking')); setTimeout(self.open, 5000); return;
+      if (!S.session) { // never connected to a room: report and stop (one retry: free servers need time to wake)
+        if (self.tries === 1 && self.queue.length) { setTimeout(self.open, 1500); return; }
+        if (self.queue.length || self.tries >= 1) { self.closed = true; banner(''); toast(t('connFail')); S.net = null; return; }
       }
       banner(t('reconnecting'));
       if (self.tries > 40) { self.closed = true; S.net = null; S.session = null; set('session', ''); banner(''); toast(t('connFail')); goHome(); return; }
@@ -160,7 +199,7 @@
       if (self.ws && self.ws.readyState === 1) self.ws.send(JSON.stringify(m));
       else self.queue.push(m);
     };
-    this.close = function () { self.closed = true; clearInterval(self.ka); try { self.ws.close(); } catch (e) {} };
+    this.close = function () { self.closed = true; try { self.ws.close(); } catch (e) {} };
     this.open();
   }
 
@@ -169,7 +208,7 @@
     this.room = new R.Room('LOCAL', { turnMs: 3600000, botMs: 750 });
     this.conn = { send: function (o) { setTimeout(function () { onMsg(o); }, 0); } };
     this.send = function (m) {
-      if (m.t === 'create') { var r = self.room.join(self.conn, m.name); self.conn.send({ t: 'joined', code: 'LOCAL', secret: r.player.secret }); self.room.broadcast(); return; }
+      if (m.t === 'create') { var r = self.room.join(self.conn, m.name, null, { av: myAvatar() }); self.conn.send({ t: 'joined', code: 'LOCAL', secret: r.player.secret }); self.room.broadcast(); return; }
       if (m.t === 'leave') { self.close(); S.session = null; goHome(); return; }
       self.room.handle(self.conn, m);
     };
@@ -185,9 +224,15 @@
       return;
     }
     if (m.t === 'state') { onState(m.s); return; }
+    if (m.t === 'avs') { for (var k in m.m) S.avs[k] = m.m[k]; if (S.view) { renderView(true, true); if (S.screen === 'lobby') renderLobby(); } return; }
+    if (m.t === 'chathist') { S.chat = m.list || []; renderChat(); return; }
+    if (m.t === 'chat') { S.chat.push(m.m); if (S.chat.length > 60) S.chat.shift(); onChatMsg(m.m); return; }
+    if (m.t === 'react') { onReact(m); return; }
+    if (m.t === 'info') { toast(t(m.code)); return; }
     if (m.t === 'error') {
       if (m.code === 'noresume') { S.session = null; set('session', ''); toast(t('noresume')); goHome(); return; }
       toast(t(m.code) || m.code);
+      if (m.code === 'muted' || m.code === 'slow') return;
       if (!S.session) { if (S.net) S.net.close(); S.net = null; }
       return;
     }
@@ -196,7 +241,7 @@
 
   function goHome() {
     if (S.net) S.net.close();
-    S.net = null; S.session = null; S.view = null; S.mode = null; set('session', '');
+    S.net = null; S.session = null; S.view = null; S.mode = null; set('session', ''); S.chat = []; S.unread = 0; closeChat();
     anim.reset(); $('result').classList.add('hidden'); banner(''); show('home');
   }
 
@@ -268,21 +313,30 @@
   var B = { svg: null, toks: {}, built: false };
   function buildBoard() {
     var svg = $('board');
+    if (pawnsFor !== scheme) buildDefs();
     drawBoard(svg, false); drawCenter(svg);
-    B.svg = svg; B.toks = {}; B.layer = el('g', {}, svg);
+    B.svg = svg; B.toks = {}; B.layer = $('toks'); B.layer.innerHTML = '';
     B.built = true;
+  }
+  var PAWN_SVG = function (c) { return '<svg viewBox="0 0 40 64"><ellipse cx="20" cy="58" rx="15.5" ry="5" fill="url(#pb' + c + ')"/><path d="M7.5 57C9 43 15.5 37 16 29h8c.5 8 7 14 8.5 28z" fill="url(#pg' + c + ')" stroke="rgba(255,255,255,.85)" stroke-width="1.4" stroke-linejoin="round"/><ellipse cx="20" cy="29" rx="8.5" ry="3" fill="url(#pc' + c + ')" stroke="rgba(255,255,255,.85)" stroke-width="1.2"/><circle cx="20" cy="19.5" r="11" fill="url(#ph' + c + ')" stroke="rgba(255,255,255,.9)" stroke-width="1.5"/><ellipse cx="16.2" cy="15.5" rx="3.6" ry="2.4" fill="rgba(255,255,255,.7)" transform="rotate(-30 16.2 15.5)"/></svg>'; };
+  function buildDefs() {
+    var h = '';
+    for (var i = 0; i < 4; i++) {
+      var c = COLORS[i], d = COLORS_DARK[i], l = shade(c, 0.45);
+      h += '<linearGradient id="pg' + i + '" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="' + d + '"/><stop offset=".38" stop-color="' + l + '"/><stop offset="1" stop-color="' + d + '"/></linearGradient>' +
+        '<radialGradient id="ph' + i + '" cx=".38" cy=".3" r=".8"><stop offset="0" stop-color="' + shade(c, 0.6) + '"/><stop offset=".45" stop-color="' + c + '"/><stop offset="1" stop-color="' + shade(c, -0.45) + '"/></radialGradient>' +
+        '<linearGradient id="pc' + i + '" x1="0" x2="1"><stop offset="0" stop-color="' + d + '"/><stop offset=".5" stop-color="' + shade(c, 0.3) + '"/><stop offset="1" stop-color="' + d + '"/></linearGradient>' +
+        '<linearGradient id="pb' + i + '" x1="0" x2="1"><stop offset="0" stop-color="' + shade(c, -0.55) + '"/><stop offset=".5" stop-color="' + d + '"/><stop offset="1" stop-color="' + shade(c, -0.55) + '"/></linearGradient>';
+    }
+    $('pdefs').innerHTML = h; pawnsFor = scheme;
   }
   function tokenNode(pi, ti, color) {
     var k = pi + '_' + ti;
     if (B.toks[k]) return B.toks[k];
-    var g = el('g', { 'class': 'tok' }, B.layer);
-    el('circle', { cx: 0, cy: 0, r: 0.52, fill: 'rgba(0,0,0,.35)', transform: 'translate(0.04,0.08)' }, g);
-    el('circle', { cx: 0, cy: 0, r: 0.46, fill: '#fff' }, g);
-    el('circle', { cx: 0, cy: 0, r: 0.36, fill: 'url(#g' + color + ')' }, g);
-    el('circle', { cx: -0.1, cy: -0.12, r: 0.12, fill: 'rgba(255,255,255,.55)' }, g);
-    var ring = el('circle', { cx: 0, cy: 0, r: 0.62, 'class': 'ring', display: 'none' }, g);
-    g._ring = ring;
-    g.addEventListener('click', function () { if (g._movable) { sendNet({ t: 'move', i: ti }); g._movable = false; } });
+    var g = document.createElement('div'); g.className = 'tok';
+    g.innerHTML = '<div class="pawn">' + PAWN_SVG(color) + '</div>';
+    g.firstChild.addEventListener('click', function () { if (g._movable) { sendNet({ t: 'move', i: ti }); g._movable = false; } });
+    B.layer.appendChild(g);
     B.toks[k] = g;
     return g;
   }
@@ -314,12 +368,11 @@
         var isNew = !B.toks[it[0] + '_' + it[1]];
         var node = tokenNode(it[0], it[1], it[3]);
         if (isNew) { node.style.transition = 'none'; setTimeout(function () { node.style.transition = ''; }, 60); }
-        var sx = (c[0] + dx).toFixed(3), sy = (c[1] + dy).toFixed(3);
-        node.style.transform = 'translate(' + sx + 'px,' + sy + 'px) scale(' + sc + ')';
-        node.setAttribute('transform', 'translate(' + sx + ',' + sy + ') scale(' + sc + ')');
+        var nx = (c[0] - 0.5 + dx).toFixed(3), ny = (c[1] - 0.5 + dy).toFixed(3);
+        if (node._x !== nx || node._y !== ny) { node._x = nx; node._y = ny; node.style.setProperty('--x', nx); node.style.setProperty('--y', ny); node.style.zIndex = Math.round(c[1] * 10) + 1; node.classList.remove('hop'); void node.offsetWidth; if (!isNew) node.classList.add('hop'); }
+        node.firstChild.style.setProperty('--s', sc);
         var mv = it[0] === g.you && legal && legal.indexOf(it[1]) >= 0;
         node._movable = mv; node.classList.toggle('mv', mv);
-        node._ring.setAttribute('display', mv ? 'inline' : 'none');
       });
     }
   }
@@ -327,23 +380,27 @@
   function setPosAttr(node, x, y, sc) { node.setAttribute('transform', 'translate(' + x + ',' + y + ') scale(' + sc + ')'); }
 
   /* ---------- dice ---------- */
-  var PIPS = { 1: [[1,1]], 2: [[0,0],[2,2]], 3: [[0,0],[1,1],[2,2]], 4: [[0,0],[2,0],[0,2],[2,2]], 5: [[0,0],[2,0],[1,1],[0,2],[2,2]], 6: [[0,0],[2,0],[0,1],[2,1],[0,2],[2,2]] };
-  function diceSVG(v, color) {
-    var c = color == null ? '#7c5cff' : COLORS[color];
-    var s = '<svg viewBox="0 0 100 100"><defs><linearGradient id="dg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#d9dcf2"/></linearGradient></defs><rect x="6" y="6" width="88" height="88" rx="22" fill="url(#dg)"/><rect x="6" y="6" width="88" height="88" rx="22" fill="none" stroke="' + c + '" stroke-width="5"/>';
-    (PIPS[v] || []).forEach(function (p) { s += '<circle cx="' + (28 + p[0] * 22) + '" cy="' + (28 + p[1] * 22) + '" r="8.5" fill="#1b1f3b"/>'; });
-    if (!v) s += '<text x="50" y="62" text-anchor="middle" font-size="40" font-weight="900" fill="' + c + '">?</text>';
-    return s + '</svg>';
+  var PIPS = { 1: [4], 2: [0, 8], 3: [0, 4, 8], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8] };
+  var FACE = { 1: [0, 0], 6: [0, 180], 3: [0, -90], 4: [0, 90], 2: [-90, 0], 5: [90, 0] };
+  var cubeN = { x: 0, y: 0 }, cubeBuilt = false;
+  function buildCube() {
+    var c = $('cube'); c.innerHTML = '';
+    for (var f = 1; f <= 6; f++) { var d = document.createElement('div'); d.className = 'f f' + f; for (var i = 0; i < 9; i++) { var cell = document.createElement('div'); cell.style.display = 'grid'; if (PIPS[f].indexOf(i) >= 0) cell.innerHTML = '<i></i>'; d.appendChild(cell); } c.appendChild(d); }
+    cubeBuilt = true;
   }
   var diceShown = { seq: -1 }, rollTimer;
   function showDice(v, color, animate) {
-    var d = $('dice');
-    clearInterval(rollTimer);
+    var d = $('dice'), c = $('cube');
+    if (!cubeBuilt) buildCube();
+    d.style.setProperty('--dc', color == null ? '#7c5cff' : COLORS[color]);
+    v = v || 1;
+    var f = FACE[v];
     if (animate) {
-      d.classList.remove('rolling'); void d.offsetWidth; d.classList.add('rolling'); SFX.roll();
-      var n = 0;
-      rollTimer = setInterval(function () { n++; d.innerHTML = diceSVG(1 + Math.floor(Math.random() * 6), color); if (n > 6) { clearInterval(rollTimer); d.innerHTML = diceSVG(v, color); d.classList.remove('rolling'); } }, 70);
-    } else d.innerHTML = diceSVG(v, color);
+      cubeN.x += 360 * (1 + Math.floor(Math.random() * 2)); cubeN.y += 360 * (1 + Math.floor(Math.random() * 2));
+      c.style.transition = 'transform .85s cubic-bezier(.15,.75,.25,1)';
+      SFX.roll();
+    } else { c.style.transition = 'none'; }
+    c.style.transform = 'rotateX(' + (f[0] + cubeN.x) + 'deg) rotateY(' + (f[1] + cubeN.y) + 'deg)';
   }
 
   /* ---------- state handling ---------- */
@@ -386,7 +443,7 @@
           clearInterval(iv);
           last.captured.forEach(function (c) { anim.disp[c.player][c.token] = -1; });
           anim.disp = posSnapshot(g);
-          if (last.captured.length) { SFX.cap(); buzz(60); } else if (last.finished) SFX.home();
+          if (last.captured.length) { SFX.cap(); buzz(60); if (S.mode === 'local' && S.net && S.net.room) botReact(S.net.room, 'cap'); } else if (last.finished) SFX.home();
           drawTokens(withYou(s), s.game.legal);
           setTimeout(done, 160);
         }
@@ -395,7 +452,7 @@
       anim.disp = posSnapshot(g);
       showDice(last.dice, g.colors[last.who], true);
       renderView(true, true);
-      setTimeout(function () { done(); }, 620);
+      setTimeout(function () { done(); }, 900);
     } else { anim.disp = posSnapshot(g); done(); }
   }
   function withYou(s) { var g = s.game; g.you = s.you; return g; }
@@ -418,8 +475,10 @@
       var d = document.createElement('div');
       d.className = 'chip' + (g.turn === i && g.phase !== 'over' ? ' turn' : '') + (s.players[i].online ? '' : ' off') + (i === s.you ? ' you' : '');
       d.style.setProperty('--cc', COLORS[color]);
-      d.innerHTML = '<div class="cn"></div><div class="bar"></div><div class="fin"></div>';
-      d.children[0].textContent = pname(s, i); d.children[2].textContent = fin + '/4 ' + t('finTxt');
+      d.innerHTML = '<div class="top2"><span class="cn"></span></div><div class="bar"></div><div class="fin"></div>';
+      d.children[0].insertBefore(avNode(s.players[i].av, pname(s, i), 'av'), d.children[0].firstChild);
+      d.children[0].lastChild.textContent = pname(s, i); d.children[2].textContent = fin + '/4 ' + t('finTxt');
+      d.setAttribute('data-p', i);
       ch.appendChild(d);
     }
     // board tokens
@@ -432,6 +491,7 @@
     dice.classList.toggle('can', canRoll);
     if (!fromAnim) showDice(g.dice || 0, g.colors[g.turn], false);
     else if (g.phase === 'roll' && g.dice == null) showDice(0, g.colors[g.turn], false);
+    else $('dice').style.setProperty('--dc', COLORS[g.colors[g.turn]]);
     var st = $('status'), last = g.last, msg = '', sub = '';
     if (g.phase === 'over') msg = t('gameOver');
     else if (mine) { msg = g.phase === 'roll' ? t('yourTurnRoll') : t('yourTurnMove'); }
@@ -472,6 +532,7 @@
     var l = $('l-players'); l.innerHTML = '';
     s.players.forEach(function (p, i) {
       var d = document.createElement('div'); d.className = 'prow';
+      d.appendChild(avNode(p.av, p.name, 'av'));
       var dot = document.createElement('span'); dot.className = 'dot' + (p.online ? ' on' : '');
       var nm = document.createElement('span'); nm.className = 'nm'; nm.textContent = pname(s, i) + (i === s.you ? ' ' + t('you2') : '');
       d.appendChild(dot); d.appendChild(nm);
@@ -493,6 +554,7 @@
 
   /* ---------- actions ---------- */
   function playerName() {
+    var ac = acct(); if (ac) return ac.user;
     var n = ($('name').value || '').trim();
     if (!n) n = lang === 'ar' ? 'لاعب' : 'Player';
     set('name', n); return n;
@@ -510,9 +572,11 @@
     S.mode = 'online'; S.session = null;
     if (S.net) S.net.close();
     S.net = new Net(url);
-    banner(t('connecting'));
+    banner(t('connecting')); setTimeout(function () { if (S.net && !S.view && !S.session) banner(t('waking')); }, 4000);
     var base = { name: playerName() };
     var tk = getTicket(); if (tk) base.ticket = tk;
+    var ac = acct(); if (ac && ac.token) base.token = ac.token;
+    var av = myAvatar(); if (av) base.av = av;
     S.net.send(Object.assign({}, base, first));
     // clear connecting banner once state arrives
     var chk = setInterval(function () { if (S.view || !S.net) { banner(''); clearInterval(chk); } }, 300);
@@ -523,6 +587,7 @@
     net.send({ t: 'create', name: playerName() });
     for (var i = 0; i < nbots; i++) net.room.handle(net.conn, { t: 'addBot' });
     net.room.handle(net.conn, { t: 'start' });
+    updateChatBtns();
   }
 
   function checkServer() {
@@ -538,12 +603,201 @@
     } catch (e) { st.textContent = t('srvBad'); }
   }
 
+  /* ---------- profile / accounts ---------- */
+  var EMO = ['🦁', '🐯', '🦊', '🐼', '🐸', '🦄', '🐙', '🦅', '🐲', '👑', '🚀', '⚡', '🔥', '🎯', '🧠', '😎', '🤠', '👻'];
+  function acct() { try { return JSON.parse(get('acct', '') || 'null'); } catch (e) { return null; } }
+  function setAcct(a) { set('acct', a ? JSON.stringify(a) : ''); }
+  function myAvatar() { return get('av', ''); }
+  function avNode(id, name, cls, direct) {
+    var d = document.createElement('div'); d.className = cls || 'av';
+    var a = direct || (id && S.avs[id]) || '';
+    if (a.indexOf('data:image') === 0) { var im = document.createElement('img'); im.src = a; im.alt = ''; d.appendChild(im); }
+    else if (a.indexOf('e:') === 0) d.textContent = a.slice(2);
+    else d.textContent = (name || '?').trim().charAt(0).toUpperCase();
+    return d;
+  }
+  function renderAcct() {
+    var ac = acct(), b = $('acctav'); if (!b) return;
+    var n = avNode(null, ac ? ac.user : t('guest'), 'av', myAvatar()); b.replaceWith(n); n.id = 'acctav';
+    $('acctname').textContent = ac ? ac.user : t('guest');
+    $('acctsub').textContent = ac ? t('tapProfile') : t('guestSub');
+    var nm = $('name'); nm.readOnly = !!ac; if (ac) nm.value = ac.user;
+  }
+  function renderProfile() {
+    var ac = acct(), p = $('p-av'); var n = avNode(null, ac ? ac.user : t('guest'), 'av big', myAvatar()); p.replaceWith(n); n.id = 'p-av';
+    var pr = $('p-presets'); pr.innerHTML = '';
+    EMO.forEach(function (e) { var b = document.createElement('button'); b.textContent = e; if (myAvatar() === 'e:' + e) b.className = 'sel'; b.onclick = function () { setAvatar('e:' + e); }; pr.appendChild(b); });
+    $('p-form').classList.toggle('hidden', !!ac); $('p-in').classList.toggle('hidden', !ac);
+    if (ac) $('p-who').textContent = t('signedAs') + ': ' + ac.user;
+  }
+  function setAvatar(a) {
+    set('av', a); renderProfile(); renderAcct();
+    var ac = acct(); if (ac && ac.token) rpc({ t: 'setavatar', token: ac.token, av: a }).catch(function () {});
+  }
+  function resizeImage(file, cb) {
+    var fr = new FileReader();
+    fr.onload = function () {
+      var im = new Image();
+      im.onload = function () {
+        var c = document.createElement('canvas'), sz = 96; c.width = c.height = sz;
+        var x = c.getContext('2d'), m = Math.min(im.width, im.height);
+        x.drawImage(im, (im.width - m) / 2, (im.height - m) / 2, m, m, 0, 0, sz, sz);
+        var q = 0.8, out = c.toDataURL('image/jpeg', q);
+        while (out.length > 12000 && q > 0.3) { q -= 0.1; out = c.toDataURL('image/jpeg', q); }
+        cb(out.length <= 15000 ? out : null);
+      };
+      im.onerror = function () { cb(null); };
+      im.src = fr.result;
+    };
+    fr.onerror = function () { cb(null); };
+    fr.readAsDataURL(file);
+  }
+  function rpc(msg) {
+    return new Promise(function (resolve, reject) {
+      var url = serverUrl(); if (!url) return reject(new Error('noServer'));
+      var done = false, ws;
+      try { ws = new WebSocket(url); } catch (e) { return reject(e); }
+      var to = setTimeout(function () { if (!done) { done = true; try { ws.close(); } catch (e) {} reject(new Error('timeout')); } }, 40000);
+      ws.onopen = function () { ws.send(JSON.stringify(msg)); };
+      ws.onmessage = function (ev) { var m; try { m = JSON.parse(ev.data); } catch (e) { return; } if (m.t === 'auth' && !done) { done = true; clearTimeout(to); try { ws.close(); } catch (e) {} resolve(m); } };
+      ws.onerror = function () { if (!done) { done = true; clearTimeout(to); reject(new Error('conn')); } };
+      ws.onclose = function () { if (!done) { done = true; clearTimeout(to); reject(new Error('conn')); } };
+    });
+  }
+  function doAuth(op) {
+    var u = ($('p-user').value || '').trim(), p = $('p-pass').value || '';
+    if (!u || !p) return;
+    var btn = $(op === 'login' ? 'b-login' : 'b-register'); btn.disabled = true;
+    toast(t('connecting')); setTimeout(function () { if (btn.disabled) banner(t('waking')); }, 4000);
+    rpc({ t: op, user: u, pass: p, av: myAvatar() }).then(function (r) {
+      btn.disabled = false; banner('');
+      if (!r.ok) return toast(t(r.err) || r.err);
+      setAcct({ user: r.user, token: r.token, pass: p });
+      if (r.av && !myAvatar()) set('av', r.av);
+      else if (r.av && op === 'login') set('av', r.av);
+      toast(t(op === 'login' ? 'loggedIn' : 'created')); renderAcct(); renderProfile();
+    }).catch(function () { btn.disabled = false; banner(''); toast(t('connFail')); });
+  }
+  // after a server redeploy the account file may be gone: quietly re-create it from the saved credentials
+  function healAccount() {
+    var ac = acct(); if (!ac || !ac.pass || !serverUrl()) return;
+    rpc({ t: 'login', user: ac.user, pass: ac.pass }).then(function (r) {
+      if (r.ok) { ac.token = r.token; setAcct(ac); }
+      else if (r.err === 'nouser') return rpc({ t: 'register', user: ac.user, pass: ac.pass, av: myAvatar() }).then(function (r2) { if (r2.ok) { ac.token = r2.token; setAcct(ac); } });
+    }).catch(function () {});
+  }
+
+  /* ---------- settings screen ---------- */
+  function buildSettings() {
+    var g = $('set-themes'); if (!g) return; g.innerHTML = '';
+    THEMES.forEach(function (id) {
+      var b = document.createElement('button'); b.className = 'sw' + (id === board ? ' sel' : '');
+      var pv = THEME_PV[id];
+      b.innerHTML = '<div class="pv" style="background:' + pv[1] + '"><i style="background:' + pv[0] + '"></i><i style="background:' + pv[0] + '"></i><i style="background:' + pv[0] + '"></i><i style="background:' + pv[0] + '"></i></div><span>' + t('th_' + id) + '</span>';
+      b.onclick = function () { board = id; set('board', id); applySettings(); };
+      g.appendChild(b);
+    });
+    var sc = $('set-schemes'); sc.innerHTML = '';
+    Object.keys(SCHEMES).forEach(function (id) {
+      var b = document.createElement('button'); b.className = 'sw' + (id === scheme ? ' sel' : '');
+      b.innerHTML = '<div class="pv" style="background:var(--card)">' + SCHEMES[id].map(function (c) { return '<i style="background:' + c + '"></i>'; }).join('') + '</div><span>' + t('sc_' + id) + '</span>';
+      b.onclick = function () { scheme = id; set('scheme', id); setScheme(id); applySettings(); };
+      sc.appendChild(b);
+    });
+    function seg(id, cur, fn) { document.querySelectorAll('#' + id + ' button').forEach(function (b) { b.classList.toggle('sel', b.getAttribute('data-v') === cur); b.onclick = function () { fn(b.getAttribute('data-v')); }; }); }
+    seg('set-3d', d3 ? '1' : '0', function (v) { d3 = v === '1'; set('d3', v); applySettings(); });
+    seg('set-mode', theme, function (v) { theme = v; set('theme', v); applySettings(); });
+    seg('set-lang', lang, function (v) { lang = v; set('lang', v); applySettings(); });
+    seg('set-snd', sound ? '1' : '0', function (v) { sound = v === '1'; set('sound', v); applySettings(); });
+  }
+
+  /* ---------- chat + reactions ---------- */
+  var EMOJI = ['👍', '😂', '😮', '😡', '👏', '🔥', '❤️', '😭'];
+  function muted() { try { return JSON.parse(get('muted', '[]')); } catch (e) { return []; } }
+  function isMuted(name) { return muted().indexOf(name) >= 0; }
+  function buildReacts() {
+    ['creacts', 'greacts'].forEach(function (id) {
+      var el = $(id); if (!el) return; el.innerHTML = '';
+      EMOJI.forEach(function (e, i) { var b = document.createElement('button'); b.textContent = e; b.onclick = function () { sendNet({ t: 'react', e: i }); }; el.appendChild(b); });
+    });
+  }
+  function chatOpen() { return !$('chat').classList.contains('hidden'); }
+  function openChat() { S.unread = 0; updateChatBtns(); $('chat').classList.remove('hidden'); renderChat(); }
+  function closeChat() { var c = $('chat'); if (c) c.classList.add('hidden'); }
+  function updateChatBtns() {
+    ['tools-lobby', 'tools-game'].forEach(function (id) {
+      var b = $('chatbtn-' + id); if (!b) return;
+      b.classList.toggle('hidden', S.mode !== 'online');
+      var bd = b.querySelector('.badge'); if (bd) { bd.textContent = S.unread > 9 ? '9+' : S.unread; bd.classList.toggle('hidden', !S.unread); }
+    });
+    $('greacts').classList.toggle('hidden', !S.view);
+  }
+  function renderChat() {
+    var l = $('cmsgs'); if (!l) return; l.innerHTML = '';
+    var s = S.view;
+    S.chat.forEach(function (m) {
+      if (isMuted(m.name)) return;
+      var me = s && m.i === s.you;
+      var row = document.createElement('div'); row.className = 'cm' + (me ? ' me' : '');
+      var p = s && s.players[m.i];
+      if (p) row.style.setProperty('--cc', p.color != null ? COLORS[p.color] : 'var(--accent)');
+      row.appendChild(avNode(p && p.av, m.name, 'av sm'));
+      var box = document.createElement('div');
+      var who = document.createElement('div'); who.className = 'who'; who.textContent = m.name;
+      var bub = document.createElement('div'); bub.className = 'bub'; bub.textContent = m.text;
+      if (!me) box.appendChild(who); box.appendChild(bub); row.appendChild(box);
+      if (!me) { var mo = document.createElement('button'); mo.className = 'more'; mo.textContent = '⋯'; mo.onclick = function () { openMsgSheet(m); }; row.appendChild(mo); }
+      l.appendChild(row);
+    });
+    l.scrollTop = l.scrollHeight;
+  }
+  function onChatMsg(m) {
+    if (isMuted(m.name)) return;
+    if (chatOpen()) renderChat(); else { S.unread++; updateChatBtns(); beep(880, 0.07, 'sine', 0.05); }
+  }
+  var sheetMsg = null;
+  function openMsgSheet(m) {
+    sheetMsg = m; $('ms-name').textContent = m.name;
+    $('ms-mute').textContent = isMuted(m.name) ? t('unmute') : t('mute');
+    $('msheet').classList.remove('hidden');
+  }
+  function onReact(m) {
+    var s = S.view; if (!s || !s.players[m.i]) return;
+    if (isMuted(s.players[m.i].name)) return;
+    var chip = document.querySelector('#chips .chip[data-p="' + m.i + '"]');
+    if (chip) { var f = document.createElement('span'); f.className = 'floaty'; f.textContent = EMOJI[m.e] || '👍'; chip.appendChild(f); setTimeout(function () { f.remove(); }, 1900); }
+    beep(990, 0.05, 'triangle', 0.04);
+  }
+  function botReact(room, kind) {
+    var bots = []; room.players.forEach(function (p, i) { if (p.bot) bots.push(i); });
+    if (!bots.length || Math.random() > 0.45) return;
+    var i = bots[Math.floor(Math.random() * bots.length)];
+    var e = kind === 'cap' ? [3, 1, 7][Math.floor(Math.random() * 3)] : [0, 4, 5][Math.floor(Math.random() * 3)];
+    setTimeout(function () { onReact({ i: i, e: e }); }, 500 + Math.random() * 900);
+  }
+
   function init() {
     applySettings();
     $('name').value = get('name', '');
     var def = (window.LUDO_CONFIG && window.LUDO_CONFIG.server) || '';
     if (!def && /^https?:$/.test(location.protocol)) def = location.origin.replace(/^http/, 'ws');
     $('server').value = get('server', '') || def;
+    try { var su = serverUrl(); if (su && window.fetch) fetch(su.replace(/^ws/, 'http') + '/health', { mode: 'no-cors' }).catch(function () {}); } catch (e) {}
+    setTimeout(healAccount, 1500);
+    $('acctbar').onclick = function () { show('profile'); };
+    $('b-prof-back').onclick = function () { show('home'); renderAcct(); };
+    $('b-set-back').onclick = function () { show('home'); };
+    $('b-upload').onclick = function () { $('p-file').click(); };
+    $('p-file').onchange = function () { var f = this.files && this.files[0]; this.value = ''; if (!f) return; resizeImage(f, function (d) { if (!d) return toast(t('badavatar')); setAvatar(d); }); };
+    $('b-login').onclick = function () { doAuth('login'); };
+    $('b-register').onclick = function () { doAuth('register'); };
+    $('b-logout').onclick = function () { setAcct(null); $('name').value = get('name', ''); renderAcct(); renderProfile(); };
+    $('b-chat-close').onclick = closeChat;
+    $('b-csend').onclick = function () { var v = $('cin').value.trim(); if (!v) return; sendNet({ t: 'chat', text: v }); $('cin').value = ''; };
+    $('cin').onkeydown = function (e) { if (e.key === 'Enter') $('b-csend').onclick(); };
+    $('ms-cancel').onclick = function () { $('msheet').classList.add('hidden'); };
+    $('ms-mute').onclick = function () { var m = muted(), n = sheetMsg.name, k = m.indexOf(n); if (k >= 0) m.splice(k, 1); else m.push(n); set('muted', JSON.stringify(m)); $('msheet').classList.add('hidden'); toast(t(k >= 0 ? 'unmuteDone' : 'muteDone')); renderChat(); };
+    $('ms-report').onclick = function () { sendNet({ t: 'report', i: sheetMsg.i }); $('msheet').classList.add('hidden'); };
     drawHero();
     $('b-create').onclick = function () { startOnline({ t: 'create' }); };
     $('b-join').onclick = function () {
@@ -586,8 +840,10 @@
     }, 250);
     // android back button
     window.onAndroidBack = function () {
+      if (!$('msheet').classList.contains('hidden')) { $('msheet').classList.add('hidden'); return true; }
+      if (chatOpen()) { closeChat(); return true; }
       if (S.screen === 'home') return false;
-      if (S.screen === 'bots') { show('home'); return true; }
+      if (S.screen === 'bots' || S.screen === 'profile' || S.screen === 'settings') { show('home'); renderAcct(); return true; }
       leave(); return true;
     };
   }

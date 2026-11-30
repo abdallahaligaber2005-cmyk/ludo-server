@@ -146,6 +146,7 @@
     step: function () { tone(520, 180, 0.05, 'triangle', 0.16); tone(190, 110, 0.09, 'sine', 0.14, 0.005); noise(0.025, 3200, 3, 0.22); },
     cap: function () { noise(0.35, 600, 0.7, 0.4, 0, 'lowpass'); tone(520, 70, 0.4, 'sawtooth', 0.08); tone(130, 40, 0.45, 'sine', 0.2, 0.02); noise(0.12, 4200, 2, 0.15, 0.05); },
     home: function () { [659, 784, 988, 1319].forEach(function (f, i) { bell(f, 0.08, i * 0.07, 0.7); }); },
+    tap: function () { tone(620, 300, 0.05, 'triangle', 0.07); noise(0.015, 3500, 3, 0.08); },
     safe: function () { bell(988, 0.06, 0, 0.3); },
     reward: function () { for (var i = 0; i < 6; i++) bell(1200 + i * 180, 0.05, i * 0.05, 0.4); noise(0.4, 7000, 1, 0.06, 0.1, 'highpass'); },
     win: function () { var m = [[523, 0], [659, .12], [784, .24], [1047, .4], [784, .6], [1047, .72], [1319, .88]]; m.forEach(function (n) { bell(n[0], 0.1, n[1], 1); tone(n[0] / 2, 0, 0.5, 'triangle', 0.05, n[1]); }); noise(0.8, 6500, 1, 0.09, 0.85, 'highpass'); },
@@ -190,7 +191,7 @@
 
   /* ---------- screens ---------- */
   var screens = ['home', 'bots', 'lobby', 'game', 'profile', 'settings', 'friends', 'lb', 'auth', 'online'];
-  function show(n) { screens.forEach(function (s) { $('s-' + s).classList.toggle('hidden', s !== n); }); S.screen = n; var ph = $('pwahint'); if (ph) ph.classList.toggle('ing', n !== 'home'); if (n === 'lobby' || n === 'game') updateChatBtns(); if (n === 'profile') { renderProfile(); renderStats(); if (acct()) Soc.send({ t: 'me' }); } }
+  function show(n) { screens.forEach(function (s) { $('s-' + s).classList.toggle('hidden', s !== n); }); S.screen = n; if (n === 'home' && typeof fetchLive === 'function') fetchLive(); var ph = $('pwahint'); if (ph) ph.classList.toggle('ing', n !== 'home'); if (n === 'lobby' || n === 'game') updateChatBtns(); if (n === 'profile') { renderProfile(); renderStats(); if (acct()) Soc.send({ t: 'me' }); } }
 
   /* ---------- state ---------- */
   var S = { screen: 'home', view: null, net: null, mode: null, session: null, avs: {}, chat: [], unread: 0 };
@@ -1104,7 +1105,7 @@
   var AR5 = {
     googleBtn: 'سجّل بحساب جوجل', google: 'تعذّر الدخول بجوجل', 
     playOnline: 'العب أونلاين', playOnlineSub: 'ماتش سريع مع لاعبين حقيقيين', playFriends: 'العب مع صحابك', playFriendsSub: 'اعمل غرفة وابعت الكود',
-    playBotsSub: 'من غير نت', friends: 'الأصدقاء', leaderboard: 'الترتيب', dailyTitle: 'هدية اليوم', claim: 'استلم', searching: 'بندوّر على لاعبين...',
+    playBotsSub: 'من غير نت', playersOnline: 'لاعب أونلاين', roomsLive: 'غرفة شغّالة', friendsOnline: 'صحابك أونلاين', friendsHero: 'العب مع صحابك وادعيهم', lbHero: 'مين الأقوى؟ الأبطال هنا', friends: 'الأصدقاء', leaderboard: 'الترتيب', dailyTitle: 'هدية اليوم', claim: 'استلم', searching: 'بندوّر على لاعبين...',
     searchingSub: 'لو ملقيناش حد هنكمّل بلاعبين كمبيوتر', matchedMsg: 'لقينا لاعبين! الماتش هيبدأ', guestRank: 'سجّل دخول عشان تدخل الترتيب',
     myCode: 'كودك للأصدقاء', copy: 'انسخ', add: 'إضافة', addHint: 'اكتب اسم المستخدم أو كود الصديق', requests: 'طلبات الصداقة', noFriends: 'لسه مفيش أصدقاء. ضيف حد بالاسم أو الكود.',
     invitesYou: 'بيدعوك للعب', accept: 'قبول', decline: 'رفض', inviteFriends: 'ادعُ صديق', invite: 'ادعُ', online: 'متصل', offline: 'غير متصل', remove: 'حذف', block: 'حظر', unblock: 'إلغاء الحظر',
@@ -1118,7 +1119,7 @@
   var EN5 = {
     googleBtn: 'Continue with Google', google: 'Google sign-in failed', 
     playOnline: 'Play online', playOnlineSub: 'Quick match with real players', playFriends: 'Play with friends', playFriendsSub: 'Make a room, share the code',
-    playBotsSub: 'Works offline', friends: 'Friends', leaderboard: 'Ranking', dailyTitle: 'Daily gift', claim: 'Claim', searching: 'Finding players...',
+    playBotsSub: 'Works offline', playersOnline: 'players online', roomsLive: 'rooms live', friendsOnline: 'friends online', friendsHero: 'Play together, invite anytime', lbHero: 'Who is the best? Champions live here', friends: 'Friends', leaderboard: 'Ranking', dailyTitle: 'Daily gift', claim: 'Claim', searching: 'Finding players...',
     searchingSub: 'If nobody joins we fill the table with bots', matchedMsg: 'Players found! Match starting', guestRank: 'Sign in to join the ranking',
     myCode: 'Your friend code', copy: 'Copy', add: 'Add', addHint: 'Enter a username or a friend code', requests: 'Friend requests', noFriends: 'No friends yet. Add someone by name or code.',
     invitesYou: 'invites you to play', accept: 'Accept', decline: 'Decline', inviteFriends: 'Invite a friend', invite: 'Invite', online: 'Online', offline: 'Offline', remove: 'Remove', block: 'Block', unblock: 'Unblock',
@@ -1186,7 +1187,7 @@
     clearTimeout(S.invT); S.invT = setTimeout(function () { pop.classList.add('hidden'); }, 25000);
   }
   function friendRow(f, mode) {
-    var d = document.createElement('div'); d.className = 'prow fr';
+    var d = document.createElement('div'); d.className = 'prow fr'; d.style.setProperty('--k', S.rowK = (S.rowK || 0) + 1);
     var a = avNode(null, f.u, 'av', f.av || ''); d.appendChild(a);
     var nm = document.createElement('div'); nm.className = 'nm'; nm.innerHTML = '<b></b><small></small>'; nm.children[0].textContent = f.u;
     nm.children[1].textContent = TIER_ICON[f.tier] + ' ' + f.rating + ' · ' + t('level') + ' ' + f.level; d.appendChild(nm);
@@ -1205,11 +1206,11 @@
     if (c === '1') Soc.send({ t: 'frem', u: f.u }); else if (c === '2') Soc.send({ t: 'fblock', u: f.u });
   }
   function renderFriends() {
-    $('fr-mycode').textContent = (Soc.me && Soc.me.code) || '------';
+    $('fr-mycode').textContent = (Soc.me && Soc.me.code) || '------'; paintLive();
     var r = $('fr-reqs'); r.innerHTML = ''; Soc.inReq.forEach(function (f) { r.appendChild(friendRow(f, 'req')); });
     $('fr-reqcard').classList.toggle('hidden', !Soc.inReq.length);
     var l = $('fr-list'); l.innerHTML = '';
-    var fs = Soc.friends.slice().sort(function (a, b) { return (b.on ? 1 : 0) - (a.on ? 1 : 0) || a.u.localeCompare(b.u); });
+    S.rowK = 0; var fs = Soc.friends.slice().sort(function (a, b) { return (b.on ? 1 : 0) - (a.on ? 1 : 0) || a.u.localeCompare(b.u); });
     fs.forEach(function (f) { l.appendChild(friendRow(f, 'friend')); });
     $('fr-empty').classList.toggle('hidden', !!fs.length);
     $('fr-title').textContent = t('friends') + ' (' + fs.filter(function (f) { return f.on; }).length + '/' + fs.length + ' ' + t('online') + ')';
@@ -1222,8 +1223,22 @@
   function renderLb(m) {
     var kind = m.kind || S.lbKind || 'global';
     var l = $('lb-list'); l.innerHTML = '';
+    var pod = $('podium'); pod.innerHTML = '';
+    var rows0 = m.rows || [];
+    if (rows0.length >= 3) {
+      [1, 0, 2].forEach(function (ix) {
+        var r = rows0[ix], c = document.createElement('div'); c.className = 'pc c' + (ix + 1); c.style.setProperty('--k', ix === 0 ? 2 : ix === 1 ? 1 : 3);
+        if (ix === 0) { var cr = document.createElement('div'); cr.className = 'crown'; cr.textContent = '👑'; c.appendChild(cr); }
+        c.appendChild(avNode(null, r.u, 'av', r.av || ''));
+        var pn = document.createElement('div'); pn.className = 'pn'; pn.textContent = r.u; c.appendChild(pn);
+        var pb = document.createElement('div'); pb.className = 'pb'; pb.innerHTML = '<span>' + (ix + 1) + '</span><small></small>'; pb.lastChild.textContent = kind === 'global' ? r.rating : r.wins + ' ' + t('winsShort'); c.appendChild(pb);
+        c.onclick = function () { openPP(r.u); }; pod.appendChild(c);
+      });
+    }
+    pod.classList.toggle('hidden', rows0.length < 3);
     (m.rows || []).forEach(function (r) {
-      var d = document.createElement('div'); d.className = 'prow lbrow' + (r.n <= 3 ? ' top' + r.n : '');
+      if (rows0.length >= 3 && r.n <= 3) return;
+      var d = document.createElement('div'); d.className = 'prow lbrow' + (r.n <= 3 ? ' top' + r.n : ''); d.style.setProperty('--k', r.n);
       var rk = document.createElement('div'); rk.className = 'rk'; rk.textContent = r.n <= 3 ? ['🥇', '🥈', '🥉'][r.n - 1] : r.n; d.appendChild(rk);
       d.appendChild(avNode(null, r.u, 'av', r.av || ''));
       var nm = document.createElement('div'); nm.className = 'nm'; nm.innerHTML = '<b></b><small></small>'; nm.children[0].textContent = r.u;
@@ -1463,7 +1478,7 @@
       leave(); return true;
     };
   }
-  window.__ludo = S; S.onState = onState; S.Soc = Soc;
+  window.__ludo = S; S.onState = onState; S.Soc = Soc; S.dbg = { renderLb: function (m) { renderLb(m); }, renderFriends: renderFriends, show: show };
 
   /* ---------- v1.6: boot, auth, online hub ---------- */
   function addI18n(o) { for (var l in o) for (var k in o[l]) I[l][k] = o[l][k]; }
@@ -1584,7 +1599,35 @@
     }).catch(function () { clearTimeout(slow); btn.disabled = false; authErr(t('conn')); });
   }
 
-  function openOnline() {
+
+  /* ---------- v1.8: live lobby numbers, orbiting avatars, podium ---------- */
+  var LIVE = { n: null, r: null };
+  function fetchLive() {
+    try {
+      var u = serverUrl(); if (!u || !window.fetch || document.hidden) return;
+      fetch(u.replace(/^ws/, 'http') + '/health', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) {
+        if (typeof j.online !== 'number') return; LIVE.n = j.online; LIVE.r = j.rooms || 0; paintLive();
+      }).catch(function () {});
+    } catch (e) {}
+  }
+  function paintLive() {
+    var n = LIVE.n == null ? '·' : String(Math.max(1, LIVE.n));
+    ['livecnt', 'on-live-n'].forEach(function (id) { if ($(id)) $(id).textContent = n; });
+    if ($('on-rooms')) $('on-rooms').textContent = LIVE.r == null ? '·' : LIVE.r;
+    if ($('on-friends-on')) $('on-friends-on').textContent = Soc.friends.filter(function (f) { return f.on; }).length;
+  }
+  function buildOrbit() {
+    var o = $('orbit'); if (!o || o.children.length) return;
+    var ids = ['fox', 'panda', 'cat', 'lion', 'frog', 'owl'];
+    ids.forEach(function (id, i) { var w = document.createElement('div'); w.className = 'o'; w.style.setProperty('--a', (i * 60) + 'deg'); var in2 = document.createElement('div'); in2.appendChild(avNode(null, id, 'av', 'a:' + id)); w.appendChild(in2); o.appendChild(w); });
+  }
+  function paintOnlineFriends() {
+    var r = $('on-fr-av'); if (!r) return; r.innerHTML = '';
+    Soc.friends.slice(0, 4).forEach(function (f) { r.appendChild(avNode(null, f.u, 'av', f.av || '')); });
+    paintLive();
+  }
+  setInterval(function () { if (S.screen === 'home' || S.screen === 'online') fetchLive(); }, 20000);
+  function openOnline() { buildOrbit(); fetchLive(); paintOnlineFriends();
     show('online'); updateConn();
   }
   function updateConn() {
@@ -1620,4 +1663,5 @@
   }
   init();
   initV16(); initReactToggle();
+  document.addEventListener('click', function (e) { var t0 = e.target && e.target.closest && e.target.closest('.mode,.btn,.seg button,.icon'); if (t0 && !t0.disabled) { SFX.tap(); buzz(8); } }, true);
 })();

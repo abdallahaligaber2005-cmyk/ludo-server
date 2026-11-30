@@ -40,12 +40,12 @@
       finTxt: 'وصل', leaveQ: 'تخرج من اللعبة؟ كمبيوتر هيكمل مكانك.', offline: 'بدون إنترنت', you2: '(أنت)',
       profile: 'الحساب', pickAvatar: 'اختار صورتك', uploadPhoto: 'ارفع صورة', avatarHint: 'الصورة بتتصغر تلقائيًا وبتظهر للاعبين في الغرفة.',
       accountTitle: 'حساب اللعب أونلاين', signIn: 'تسجيل الدخول', signUp: 'حساب جديد', signOut: 'تسجيل الخروج',
-      accountHint: 'اسم المستخدم 3 إلى 14 حرف أو رقم. كلمة السر 4 حروف على الأقل. اللعب بدون حساب متاح كضيف.',
+      accountHint: 'اسم المستخدم من ٣ لـ١٤ حرف أو رقم. كلمة السر ٦ حروف على الأقل. وممكن تلعب كضيف من غير حساب.',
       userPh: 'اسم المستخدم', passPh: 'كلمة السر', guest: 'ضيف', guestSub: 'سجّل أو أنشئ حساب', signedAs: 'مسجّل باسم', tapProfile: 'اضغط لتغيير الصورة',
       settings: 'الإعدادات', theme: 'الثيم', scheme: 'ألوان الأحجار', looks: 'الشكل', on3d: 'ثلاثي الأبعاد', off3d: 'عادي (أخف)', mode: 'الوضع', dark: 'داكن', light: 'فاتح', language: 'اللغة', soundL: 'الصوت', on: 'شغال', off: 'مقفول',
-      musicL: 'النشيد الخلفي', musOn: 'شغال', musOff: 'مقفول', musVol: 'مستوى الصوت',
+      musicL: 'النشيد الخلفي', musOn: 'شغال', musOff: 'مقفول', musVol: 'مستوى الصوت', musCred: 'أناشيد صوتية (CC0 / ملك عام): سلامٌ سلامٌ - مجموعة منشدين · اليوم كل عيد · أعذ الإسلام · آهات من بورما · ارسم لأمتك المسار - مشاري العرادة',
       chat: 'الدردشة', send: 'إرسال', report: 'إبلاغ', cancel: 'إلغاء', mute: 'كتم', unmute: 'إلغاء الكتم', chatPh: 'اكتب رسالة…', muted: 'تم كتمك مؤقتًا', slow: 'براحة شوية، رسائل كتير', reported: 'تم الإبلاغ، شكرًا', muteDone: 'تم الكتم', unmuteDone: 'تم إلغاء الكتم',
-      taken: 'اسم المستخدم محجوز', wrongpass: 'كلمة السر غلط', nouser: 'الحساب غير موجود', badname: 'اسم غير صالح (3-14 حرف/رقم)', badpass: 'كلمة السر قصيرة (4 على الأقل)', rate: 'محاولات كتير، استنى شوية', badavatar: 'الصورة غير صالحة', loggedIn: 'تم تسجيل الدخول', created: 'تم إنشاء الحساب', waking: 'السيرفر بيصحى، ممكن ياخد حوالي نص دقيقة…', mic: 'مايك', micOn: 'الصوت شغال', micMuted: 'المايك مقفول', micOff: 'إنهاء الصوت', micDenied: 'لازم تسمح بالمايك من الإعدادات', micNone: 'الصوت مش مدعوم على الجهاز ده', voiceJoin: 'دخلت الدردشة الصوتية', voicePlayerMute: 'كتم صوته', voicePlayerUnmute: 'فتح صوته', iosHint: 'علشان تثبت اللعبة: اضغط زر المشاركة ثم «إضافة إلى الشاشة الرئيسية»', installHint: 'ثبّت اللعبة', hintClose: 'تمام', th_classic: 'كلاسيك', th_neon: 'نيون', th_wood: 'خشب', th_ocean: 'محيط', th_candy: 'حلوى', sc_classic: 'كلاسيك', sc_pastel: 'باستيل', sc_vivid: 'ساطع', sc_cb: 'واضح للألوان'
+      taken: 'اسم المستخدم محجوز', wrongpass: 'كلمة السر غلط', nouser: 'الحساب غير موجود', badname: 'اسم غير صالح (٣-١٤ حرف/رقم)', badpass: 'كلمة السر قصيرة (٦ حروف على الأقل)', rate: 'محاولات كتير، استنى شوية', badavatar: 'الصورة غير صالحة', loggedIn: 'تم تسجيل الدخول', created: 'تم إنشاء الحساب', waking: 'السيرفر بيصحى، ممكن ياخد حوالي نص دقيقة…', mic: 'مايك', micOn: 'الصوت شغال', micMuted: 'المايك مقفول', micOff: 'إنهاء الصوت', micDenied: 'لازم تسمح بالمايك من الإعدادات', micNone: 'الصوت مش مدعوم على الجهاز ده', voiceJoin: 'دخلت الدردشة الصوتية', voicePlayerMute: 'كتم صوته', voicePlayerUnmute: 'فتح صوته', iosHint: 'علشان تثبت اللعبة: اضغط زر المشاركة ثم «إضافة إلى الشاشة الرئيسية»', installHint: 'ثبّت اللعبة', hintClose: 'تمام', th_classic: 'كلاسيك', th_neon: 'نيون', th_wood: 'خشب', th_ocean: 'محيط', th_candy: 'حلوى', sc_classic: 'كلاسيك', sc_pastel: 'باستيل', sc_vivid: 'ساطع', sc_cb: 'واضح للألوان'
     },
     en: {
       tutTitle1: 'Roll the dice', tutTxt1: 'Tap the dice to roll. You need a 6 to bring a piece out of base, and a 6 gives you another turn.',
@@ -59,7 +59,7 @@
       addBot: 'Add bot', start: 'Start game', waitHost: 'Waiting for the host to start…',
       host: 'Host', bot: 'Bot', you: 'You', home: 'Home', again: 'Play again', waitAgain: 'Waiting for host',
       yourTurnRoll: 'Your turn, roll the dice', yourTurnMove: 'Pick a token to move', turnOf: 'Turn:', waiting: 'is playing…',
-      rolled: 'Rolled', noMove: 'No move available', tripleSix: 'Three sixes in a row, turn lost',
+      rolled: 'rolled', noMove: 'no move available', tripleSix: 'three sixes in a row, turn lost',
       captured: 'Captured a token!', finished: 'A token got home!', extra: 'Extra turn',
       connecting: 'Connecting…', reconnecting: 'Connection lost, reconnecting…', connFail: 'Cannot reach the server. Check the address in Server settings.',
       noServer: 'Enter the server address first (Server settings).', noroom: 'Room not found', full: 'Room is full', started: 'Game already started',
@@ -69,12 +69,12 @@
       finTxt: 'home', leaveQ: 'Leave the game? A bot will take your place.', offline: 'Offline', you2: '(you)',
       profile: 'Account', pickAvatar: 'Pick your picture', uploadPhoto: 'Upload photo', avatarHint: 'Photos are shrunk automatically and shown to players in your room.',
       accountTitle: 'Online play account', signIn: 'Sign in', signUp: 'Create account', signOut: 'Sign out',
-      accountHint: 'Username: 3 to 14 letters or digits. Password: 4+ characters. You can also play as a guest.',
+      accountHint: 'Username: 3 to 14 letters or digits. Password: 6+ characters. You can also play as a guest.',
       userPh: 'Username', passPh: 'Password', guest: 'Guest', guestSub: 'Sign in or create an account', signedAs: 'Signed in as', tapProfile: 'Tap to change picture',
       settings: 'Settings', theme: 'Theme', scheme: 'Token colors', looks: 'Look', on3d: '3D', off3d: 'Flat (lighter)', mode: 'Mode', dark: 'Dark', light: 'Light', language: 'Language', soundL: 'Sound', on: 'On', off: 'Off',
-      musicL: 'Background nasheed', musOn: 'On', musOff: 'Off', musVol: 'Volume',
+      musicL: 'Background nasheed', musOn: 'On', musOff: 'Off', musVol: 'Volume', musCred: 'Vocal nasheeds (CC0 / public domain): Salamun Salamun · Alyawm Kaleid · A\'dha al-Islam · Ahaat Min Burma · Ursum Al-Masar - Mishary Al-Arada',
       chat: 'Chat', send: 'Send', report: 'Report', cancel: 'Cancel', mute: 'Mute', unmute: 'Unmute', chatPh: 'Type a message…', muted: 'You are muted for a while', slow: 'Slow down, too many messages', reported: 'Reported, thanks', muteDone: 'Muted', unmuteDone: 'Unmuted',
-      taken: 'Username already taken', wrongpass: 'Wrong password', nouser: 'Account not found', badname: 'Invalid name (3-14 letters/digits)', badpass: 'Password too short (min 4)', rate: 'Too many tries, wait a bit', badavatar: 'Invalid image', loggedIn: 'Signed in', created: 'Account created', waking: 'Server is waking up, this can take about 30 seconds…', mic: 'Mic', micOn: 'Voice on', micMuted: 'Mic muted', micOff: 'Leave voice', micDenied: 'Allow the microphone in settings', micNone: 'Voice is not supported on this device', voiceJoin: 'Joined voice chat', voicePlayerMute: 'Muted their voice', voicePlayerUnmute: 'Unmuted their voice', iosHint: 'To install: tap Share, then Add to Home Screen', installHint: 'Install the game', hintClose: 'OK', th_classic: 'Classic', th_neon: 'Neon', th_wood: 'Wood', th_ocean: 'Ocean', th_candy: 'Candy', sc_classic: 'Classic', sc_pastel: 'Pastel', sc_vivid: 'Vivid', sc_cb: 'Colorblind'
+      taken: 'Username already taken', wrongpass: 'Wrong password', nouser: 'Account not found', badname: 'Invalid name (3-14 letters/digits)', badpass: 'Password too short (min 6)', rate: 'Too many tries, wait a bit', badavatar: 'Invalid image', loggedIn: 'Signed in', created: 'Account created', waking: 'Server is waking up, this can take about 30 seconds…', mic: 'Mic', micOn: 'Voice on', micMuted: 'Mic muted', micOff: 'Leave voice', micDenied: 'Allow the microphone in settings', micNone: 'Voice is not supported on this device', voiceJoin: 'Joined voice chat', voicePlayerMute: 'Muted their voice', voicePlayerUnmute: 'Unmuted their voice', iosHint: 'To install: tap Share, then Add to Home Screen', installHint: 'Install the game', hintClose: 'OK', th_classic: 'Classic', th_neon: 'Neon', th_wood: 'Wood', th_ocean: 'Ocean', th_candy: 'Candy', sc_classic: 'Classic', sc_pastel: 'Pastel', sc_vivid: 'Vivid', sc_cb: 'Colorblind'
     }
   };
   var CN = { ar: ['أحمر', 'أخضر', 'أصفر', 'أزرق'], en: ['Red', 'Green', 'Yellow', 'Blue'] };
@@ -193,7 +193,7 @@
 
   /* ---------- screens ---------- */
   var screens = ['home', 'bots', 'lobby', 'game', 'profile', 'settings', 'friends', 'lb', 'auth', 'online', 'ranked', 'friendly'];
-  function show(n) { screens.forEach(function (s) { $('s-' + s).classList.toggle('hidden', s !== n); }); S.screen = n; if (n === 'home' && typeof fetchLive === 'function') fetchLive(); var ph = $('pwahint'); if (ph) ph.classList.toggle('ing', n !== 'home'); if (n === 'lobby' || n === 'game') updateChatBtns(); if (n === 'profile') { renderProfile(); renderStats(); if (acct()) Soc.send({ t: 'me' }); } }
+  function show(n) { screens.forEach(function (s) { $('s-' + s).classList.toggle('hidden', s !== n); }); S.screen = n; if (typeof musApply === 'function') musApply(); if (n === 'home' && typeof fetchLive === 'function') fetchLive(); var ph = $('pwahint'); if (ph) ph.classList.toggle('ing', n !== 'home'); if (n === 'lobby' || n === 'game') updateChatBtns(); if (n === 'profile') { renderProfile(); renderStats(); if (acct()) Soc.send({ t: 'me' }); } }
 
   /* ---------- state ---------- */
   var S = { screen: 'home', view: null, net: null, mode: null, session: null, avs: {}, chat: [], unread: 0 };
@@ -224,7 +224,7 @@
         if (S.session && S.session.code && S.session.secret && !q.length) self.send({ t: 'resume', code: S.session.code, secret: S.session.secret });
         else if (was > 0 && self.resend && !(S.session && S.session.code)) self.send(self.resend); // dropped while searching: search again
       };
-      ws.onmessage = function (ev) { var m; try { m = JSON.parse(ev.data); } catch (e) { return; } onMsg(m); };
+      ws.onmessage = function (ev) { var m; try { m = JSON.parse(ev.data); } catch (e) { return; } try { onMsg(m); } catch (e) {} };
       ws.onclose = function () { clearTimeout(timeout); if (!self.closed) self.fail(); };
       ws.onerror = function () {};
     };
@@ -253,11 +253,11 @@
   function LocalNet() {
     var self = this;
     this.room = new R.Room('LOCAL', { turnMs: 3600000, botMs: 750 });
-    this.conn = { send: function (o) { setTimeout(function () { onMsg(o); }, 0); } };
+    this.conn = { send: function (o) { setTimeout(function () { try { onMsg(o); } catch (e) {} }, 0); } };
     this.send = function (m) {
       if (m.t === 'create') { var r = self.room.join(self.conn, m.name, null, { av: myAvatar() }); self.conn.send({ t: 'joined', code: 'LOCAL', secret: r.player.secret }); self.room.broadcast(); return; }
       if (m.t === 'leave') { self.close(); S.session = null; goHome(); return; }
-      self.room.handle(self.conn, m);
+      try { self.room.handle(self.conn, m); } catch (e) {}
     };
     this.close = function () { self.room.destroy(); };
   }
@@ -433,8 +433,8 @@
   /* ---------- animation engine for token positions ---------- */
   var anim = {
     disp: null,      // displayed progress per player/token
-    queue: [], busy: false, lastSeq: -1, lastCode: null, gen: 0,
-    reset: function () { this.gen++; this.disp = null; this.queue = []; this.busy = false; this.lastSeq = -1; B.built = false; B.toks = {}; }
+    queue: [], busy: false, busySince: 0, lastSeq: -1, lastCode: null, gen: 0,
+    reset: function () { this.gen++; this.disp = null; this.queue = []; this.busy = false; this.busySince = 0; this.lastSeq = -1; B.built = false; B.toks = {}; }
   };
 
   var STEP_MS = 300; // one square per step: the piece slides flat along the board, no hop
@@ -657,7 +657,8 @@
     if (!s) return;
     // far behind (slow phone / background tab): jump straight to the newest server state
     if (anim.queue.length >= 3) { s = anim.queue[anim.queue.length - 1]; anim.queue.length = 0; anim.disp = null; }
-    anim.busy = true;
+    anim.busy = true; anim.busySince = Date.now();
+    try {
     var gen = anim.gen, finished = false, iv = null, wd = null;
     var g = s.game;
     var first = anim.disp === null;
@@ -703,7 +704,17 @@
         setTimeout(done, last.type === 'rolled' ? 700 : 900);
       } else { anim.disp = posSnapshot(g); done(); }
     } catch (e) { done(); }
+    } catch (e2) { anim.busy = false; anim.disp = null; } // a broken state must never wedge the board
   }
+  // safety net: whatever happens (a dropped frame, an exception, a lost message), the board unlocks itself
+  setInterval(function () {
+    if (S.screen !== 'game' || !S.view || !S.view.game) return;
+    try {
+      if (anim.busy && Date.now() - (anim.busySince || 0) > 4000) { anim.busy = false; anim.disp = null; }
+      if (!anim.busy && anim.queue.length) pump();
+      if (!anim.busy && !anim.queue.length && S.view.game.phase === 'move' && S.view.game.turn === S.view.you) renderView(true);
+    } catch (e) {}
+  }, 1500);
   function withYou(s) { var g = s.game; g.you = s.you; return g; }
 
   /* ---------- rendering ---------- */
@@ -804,6 +815,7 @@
     $('l-wait').classList.toggle('hidden', isHost);
     $('b-start').disabled = s.players.length < 2;
     $('b-addbot').disabled = s.players.length >= 4;
+    $('b-addbot').classList.toggle('hidden', S.mode === 'online');
     $('b-share').classList.toggle('hidden', S.mode === 'local');
     $('b-invite').classList.toggle('hidden', S.mode !== 'online' || !acct());
   }
@@ -864,13 +876,24 @@
   }
 
   /* ---------- background nasheed (self-synthesized loop, no external recordings) ---------- */
-  var MUS = { a: null };
-  function musVol() { var v = parseFloat(get('musicvol', '0.22')); return isNaN(v) ? 0.22 : Math.max(0, Math.min(1, v)); }
+  var MUS_TRACKS = ['n1.ogg', 'n2.ogg', 'n3.ogg', 'n4.ogg', 'n5.ogg'];
+  var MUS = { a: null, i: 0 };
+  function musVol() { var v = parseFloat(get('musicvol', '0.5')); return isNaN(v) ? 0.5 : Math.max(0, Math.min(1, v)); }
+  function musTrack() {
+    var a = new Audio(MUS_TRACKS[MUS.i % MUS_TRACKS.length]);
+    a.preload = 'auto';
+    a.addEventListener('ended', function () { MUS.i = (MUS.i + 1) % MUS_TRACKS.length; if (MUS.a) { MUS.a = null; musApply(); } });
+    return a;
+  }
   function musApply() {
-    if (!MUS.a) { MUS.a = new Audio('nasheed.ogg'); MUS.a.loop = true; MUS.a.preload = 'auto'; }
-    MUS.a.volume = musVol();
-    if (get('music', '1') === '1') { var p = MUS.a.play(); if (p && p.catch) p.catch(function () {}); }
-    else MUS.a.pause();
+    // menu screens only: never inside a room or a game; playlist advances on track end, resumes where it paused
+    var want = get('music', '1') === '1' && S.screen !== 'lobby' && S.screen !== 'game';
+    if (want && !MUS.a) { MUS.a = musTrack(); }
+    if (MUS.a) {
+      MUS.a.volume = musVol();
+      if (want) { var p = MUS.a.play(); if (p && p.catch) p.catch(function () {}); }
+      else { MUS.a.pause(); }
+    }
   }
   document.addEventListener('pointerdown', function bootMusic() {
     document.removeEventListener('pointerdown', bootMusic);
@@ -1139,13 +1162,13 @@
   var AR5 = {
     googleBtn: 'سجّل بحساب جوجل', google: 'تعذّر الدخول بجوجل', 
     playOnline: 'العب أونلاين', playOnlineSub: 'ماتش سريع مع لاعبين حقيقيين', playFriends: 'العب مع صحابك', playFriendsSub: 'اعمل غرفة وابعت الكود',
-    playBotsSub: 'من غير نت', playersOnline: 'لاعب أونلاين', roomsLive: 'غرفة شغّالة', friendsOnline: 'صحابك أونلاين', friendsHero: 'العب مع صحابك وادعيهم', lbHero: 'مين الأقوى؟ الأبطال هنا', friends: 'الأصدقاء', leaderboard: 'الترتيب', dailyTitle: 'هدية اليوم', claim: 'استلم', searching: 'بندوّر على لاعبين...',
-    searchingSub: 'لو ملقيناش حد هنكمّل بلاعبين كمبيوتر', matchedMsg: 'لقينا لاعبين! الماتش هيبدأ', guestRank: 'سجّل دخول عشان تدخل الترتيب',
+    playBotsSub: 'من غير نت', playersOnline: 'لاعب أونلاين', roomsLive: 'غرفة شغّالة', friendsOnline: 'صحابك أونلاين', friendsHero: 'العب مع صحابك وادعيهم', lbHero: 'مين الأقوى؟ الأبطال هنا', friends: 'الأصدقاء', leaderboard: 'الترتيب', dailyTitle: 'هدية اليوم', claim: 'استلم', searching: 'بندوّر على لاعبين…',
+    searchingSub: 'بنستنا لاعبين حقيقيين، مفيش كمبيوتر', matchedMsg: 'لقينا لاعبين! الماتش هيبدأ', guestRank: 'سجّل دخول عشان تدخل الترتيب',
     myCode: 'كودك للأصدقاء', copy: 'انسخ', add: 'إضافة', addHint: 'اكتب اسم المستخدم أو كود الصديق', requests: 'طلبات الصداقة', noFriends: 'لسه مفيش أصدقاء. ضيف حد بالاسم أو الكود.',
     invitesYou: 'بيدعوك للعب', accept: 'قبول', decline: 'رفض', inviteFriends: 'ادعُ صديق', invite: 'ادعُ', online: 'متصل', offline: 'غير متصل', remove: 'حذف', block: 'حظر', unblock: 'إلغاء الحظر',
     stats: 'الإحصائيات', achievements: 'الإنجازات', wins: 'فوز', games: 'لعبة', rating: 'تصنيف', level: 'مستوى', streak: 'أيام متتالية', lbEmpty: 'لسه مفيش لاعبين في الترتيب. العب ماتش أونلاين!',
     yourRank: 'ترتيبك', requestSent: 'اتبعت طلب الصداقة', friendAdded: 'بقيتوا أصدقاء', inviteSent: 'اتبعت الدعوة', copiedCode: 'اتنسخ الكود', signInFirst: 'سجّل دخول الأول',
-    f_nouser: 'مفيش لاعب بالاسم ده', f_self: 'دي حسابك', f_blocked: 'مش ممكن', f_already: 'أصدقاء بالفعل', f_limit: 'وصلت للحد الأقصى', f_rate: 'براحة شوية، حاول بعد دقيقة', f_notfriend: 'مش صديق', f_noroom: 'الغرفة مش متاحة', f_offline: 'الصديق أوف لاين', f_badtoken: 'سجّل دخول تاني', f_claimed: 'استلمت هدية النهارده',
+    f_nouser: 'مفيش لاعب بالاسم ده', f_self: 'ده حسابك', f_blocked: 'مش ممكن', f_already: 'أصدقاء بالفعل', f_limit: 'وصلت للحد الأقصى', f_rate: 'براحة شوية، حاول بعد دقيقة', f_notfriend: 'مش صديق', f_noroom: 'الغرفة مش متاحة', f_offline: 'الصديق أوف لاين', f_badtoken: 'سجّل دخول تاني', f_claimed: 'استلمت هدية النهارده',
     tier_bronze: 'برونز', tier_silver: 'فضة', tier_gold: 'ذهب', tier_platinum: 'بلاتين', tier_diamond: 'دايموند', tier_master: 'ماستر',
     rankedPlay: 'العب تصنيفي', rankedSub: 'ماتشات مصنّفة ضد لاعبين حقيقيين', rankedModes: 'اختار المود', m1v1: 'واحد ضد واحد', m1v1Sub: 'ماتش سريع 1v1', m2v2: 'فريقين 2 ضد 2', m2v2Sub: 'انت وشريكك ضد فريق', mFfa: '٤ لاعبين', mFfaSub: 'كل واحد لنفسه',
     friendlyPlay: 'العب مع أصحابك', friendlySub: 'غرفة خاصة بكود', friendlyHero: 'اعمل غرفة وابعت الكود، أو ادخل بكود صاحبك', createRoomHint: 'هتعمل غرفة خاصة وتاخد كود تبعته لصحابك', joinFriends: 'ادخل بكود أو ادعُ صديق',
@@ -1157,8 +1180,8 @@
   var EN5 = {
     googleBtn: 'Continue with Google', google: 'Google sign-in failed', 
     playOnline: 'Play online', playOnlineSub: 'Quick match with real players', playFriends: 'Play with friends', playFriendsSub: 'Make a room, share the code',
-    playBotsSub: 'Works offline', playersOnline: 'players online', roomsLive: 'rooms live', friendsOnline: 'friends online', friendsHero: 'Play together, invite anytime', lbHero: 'Who is the best? Champions live here', friends: 'Friends', leaderboard: 'Ranking', dailyTitle: 'Daily gift', claim: 'Claim', searching: 'Finding players...',
-    searchingSub: 'If nobody joins we fill the table with bots', matchedMsg: 'Players found! Match starting', guestRank: 'Sign in to join the ranking',
+    playBotsSub: 'Works offline', playersOnline: 'players online', roomsLive: 'rooms live', friendsOnline: 'friends online', friendsHero: 'Play together, invite anytime', lbHero: 'Who is the best? Champions live here', friends: 'Friends', leaderboard: 'Ranking', dailyTitle: 'Daily gift', claim: 'Claim', searching: 'Finding players…',
+    searchingSub: 'Real players only, no bots', matchedMsg: 'Players found! Match starting', guestRank: 'Sign in to join the ranking',
     myCode: 'Your friend code', copy: 'Copy', add: 'Add', addHint: 'Enter a username or a friend code', requests: 'Friend requests', noFriends: 'No friends yet. Add someone by name or code.',
     invitesYou: 'invites you to play', accept: 'Accept', decline: 'Decline', inviteFriends: 'Invite a friend', invite: 'Invite', online: 'Online', offline: 'Offline', remove: 'Remove', block: 'Block', unblock: 'Unblock',
     stats: 'Stats', achievements: 'Achievements', wins: 'Wins', games: 'Games', rating: 'Rating', level: 'Level', streak: 'Day streak', lbEmpty: 'Nobody is ranked yet. Play an online match!',
@@ -1607,8 +1630,8 @@
       userOrEmail: 'اسم المستخدم أو الإيميل', emailPh: 'الإيميل', passPh6: 'كلمة السر (٦ حروف على الأقل)', createGo: 'إنشاء حساب', loginGo: 'تسجيل الدخول',
       badname: 'الاسم من ٣ لـ١٤ حرف أو رقم أو _', badpass: 'كلمة السر ٦ حروف على الأقل', bademail: 'الإيميل مش صحيح', taken: 'الاسم ده مستخدم', emailtaken: 'الإيميل ده متسجل قبل كده',
       nouser: 'الحساب مش موجود', wrongpass: 'كلمة السر غلط', rate: 'محاولات كتير، استنى شوية', full: 'السيرفر مليان', google: 'تسجيل جوجل فشل، جرّب تاني', conn: 'مفيش اتصال بالسيرفر',
-      sessionOut: 'انتهت الجلسة، سجّل دخول تاني', online: 'أونلاين', onlineSub: 'ماتش سريع أو غرفة مع صحابك', quickMatch: 'ماتش عشوائي', quickMatchSub: 'ندوّر لك على لاعبين حقيقيين', privateRoom: 'غرفة خاصة',
-      inviteSub: 'ابعت دعوة لصحابك', connOk: 'متصل بالسيرفر', connWait: 'بنتصل بالسيرفر…', connBad: 'السيرفر مش متاح', otherDevice: 'بدأت بحث من جهاز تاني', searchingN: 'لاعبين بيدوّروا دلوقتي', botIn: 'لو مفيش حد هنكمل بكمبيوتر بعد',
+      sessionOut: 'انتهت الجلسة، سجّل دخول تاني', online: 'أونلاين', onlineSub: 'ماتش سريع أو غرفة مع صحابك', quickMatch: 'ماتش عشوائي', quickMatchSub: 'ندوّر لك على لاعبين حقيقيين', privateRoom: 'غرفة خاصة', nobots: 'الغرفة دي للاعبين حقيقيين بس',
+      inviteSub: 'ابعت دعوة لصحابك', connOk: 'متصل بالسيرفر', connWait: 'بنتصل بالسيرفر…', connBad: 'السيرفر مش متاح', otherDevice: 'بدأت بحث من جهاز تاني', searchingN: 'لاعبين بيدوّروا دلوقتي',
       lbGlobal: 'العام', lbWeekly: 'الأسبوع', lbMonthly: 'الشهر', winsShort: 'ف', lossShort: 'خ', matches: 'ماتش', losses: 'خسارة', winPct: 'نسبة الفوز', winStreakL: 'سلسلة فوز', bestWin: 'أفضل سلسلة', since: 'انضم في', history: 'آخر الماتشات',
       noHistory: 'لسه مفيش ماتشات أونلاين', hWin: 'فوز', hLoss: 'خسارة', ranked: 'ترتيب', matchRanked: 'ماتش تصنيف: النتيجة بتأثر على ترتيبك', matchFriendly: 'ماتش ودّي: من غير تصنيف', roomPrivate: 'غرفة خاصة', signInFirst: 'سجّل دخول الأول'
     },
@@ -1618,8 +1641,8 @@
       userOrEmail: 'Username or email', emailPh: 'Email', passPh6: 'Password (6+ characters)', createGo: 'Create account', loginGo: 'Sign in',
       badname: 'Name must be 3-14 letters, numbers or _', badpass: 'Password must be at least 6 characters', bademail: 'Enter a valid email', taken: 'That username is taken', emailtaken: 'That email is already registered',
       nouser: 'Account not found', wrongpass: 'Wrong password', rate: 'Too many tries, wait a moment', full: 'Server is full', google: 'Google sign-in failed, try again', conn: 'Cannot reach the server',
-      sessionOut: 'Session expired, please sign in again', online: 'Online', onlineSub: 'Quick match or a room with friends', quickMatch: 'Random match', quickMatchSub: 'Find real players for you', privateRoom: 'Private room',
-      inviteSub: 'Send an invite to your friends', connOk: 'Connected to server', connWait: 'Connecting to server…', connBad: 'Server unavailable', otherDevice: 'You started a search on another device', searchingN: 'players searching now', botIn: 'If nobody joins, bots fill in after',
+      sessionOut: 'Session expired, please sign in again', online: 'Online', onlineSub: 'Quick match or a room with friends', quickMatch: 'Random match', quickMatchSub: 'We find real players for you', privateRoom: 'Private room', nobots: 'This room is for real players only',
+      inviteSub: 'Send an invite to your friends', connOk: 'Connected to server', connWait: 'Connecting to server…', connBad: 'Server unavailable', otherDevice: 'You started a search on another device', searchingN: 'players searching now',
       lbGlobal: 'All time', lbWeekly: 'Weekly', lbMonthly: 'Monthly', winsShort: 'W', lossShort: 'L', matches: 'matches', losses: 'Losses', winPct: 'Win rate', winStreakL: 'Win streak', bestWin: 'Best streak', since: 'Joined', history: 'Recent matches',
       noHistory: 'No online matches yet', hWin: 'Win', hLoss: 'Loss', ranked: 'Ranked', matchRanked: 'Ranked match: the result changes your rating', matchFriendly: 'Friendly match: no rating change', roomPrivate: 'Private room', signInFirst: 'Sign in first'
     }
@@ -1759,7 +1782,7 @@
   }
   function setQStat(m) {
     S.qstat = m;
-    $('qm-stat').textContent = m.n + ' ' + t('searchingN') + (m.botIn ? ' · ' + t('botIn') + ' ' + m.botIn + 's' : '');
+    $('qm-stat').textContent = m.n + ' ' + t('searchingN') + (m.waited ? ' · ' + m.waited + 's' : '');
   }
   function setLobbyInfo(s) {
     var el = $('l-info'); if (!el) return;

@@ -51,6 +51,7 @@
   function validAvatar(a) {
     if (typeof a !== 'string' || !a) return null;
     if (a.length <= 8 && a.indexOf('e:') === 0) return a;            // preset emoji avatar "e:🦁"
+    if (/^a:[a-z]{2,8}$/.test(a)) return a;                           // illustrated preset avatar "a:fox"
     if (a.length <= 16000 && /^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(a)) return a;
     return null;
   }

@@ -19,46 +19,6 @@
   function absCell(color, p) { return (13 * color + p) % TRACK; }
   function isSafeAbs(a) { var m = a % 13; return m === 0 || m === 8; }
 
-  function newGame(n) {
-    var colors = colorsFor(n);
-    var pos = [];
-    for (var i = 0; i < colors.length; i++) pos.push([HOME, HOME, HOME, HOME]);
-    return {
-      colors: colors,
-      pos: pos,
-      turn: 0,
-      dice: null,        // last rolled value
-      phase: 'roll',     // roll | move | over
-      sixes: 0,          // consecutive sixes this turn
-      winners: [],       // player indexes, in finishing order
-      seq: 0,            // increments on every action (for client animation)
-      last: null         // description of last action
-    };
-  }
-
-  function legalMoves(g) {
-    if (g.phase !== 'move' || g.dice == null) return [];
-    var out = [], d = g.dice, t = g.pos[g.turn];
-(function (root, factory) {
-  if (typeof module === 'object' && module.exports) module.exports = factory();
-  else root.LudoEngine = factory();
-})(typeof self !== 'undefined' ? self : this, function () {
-  'use strict';
-
-  // Progress of a token: -1 yard, 0..50 main track (relative to own start),
-  // 51..55 home column, 56 finished.
-  var TRACK = 52, FINISH = 56, HOME = -1;
-
-  // Which colours (0 red, 1 green, 2 yellow, 3 blue) play for N players.
-  function colorsFor(n) {
-    if (n <= 2) return [0, 2];
-    if (n === 3) return [0, 1, 2];
-    return [0, 1, 2, 3];
-  }
-
-  function absCell(color, p) { return (13 * color + p) % TRACK; }
-  function isSafeAbs(a) { var m = a % 13; return m === 0 || m === 8; }
-
   function newGame(n, opts) {
     opts = opts || {};
     var colors = colorsFor(n);

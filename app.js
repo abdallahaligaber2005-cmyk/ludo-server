@@ -82,7 +82,7 @@
   function set(k, v) { try { ls.setItem('ludo.' + k, v); } catch (e) {} }
   var lang = get('lang', (navigator.language || 'ar').toLowerCase().indexOf('ar') === 0 ? 'ar' : 'en');
   var theme = get('theme', 'dark');
-  var board = get('board', 'classic'), scheme = get('scheme', 'classic'), d3 = get('d3', '1') === '1';
+  var board = get('board', 'classic'), scheme = get('scheme', 'classic'), d3 = get('d3', '0') === '1';
   if (THEMES.indexOf(board) < 0) board = 'classic'; if (!SCHEMES[scheme]) scheme = 'classic';
   setScheme(scheme);
   var sound = get('sound', '1') === '1';

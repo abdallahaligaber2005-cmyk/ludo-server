@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: ludo-abdallah
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: node server.js
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_VERSION
+        value: "20"
+      - key: REWARDS_URL
+        sync: false
+      - key: LUDO_SECRET
+        sync: false

@@ -33,7 +33,7 @@
       rolled: 'طلع', noMove: 'مفيش حركة متاحة', tripleSix: 'ثلاث ستات ورا بعض، الدور ضاع',
       captured: 'أكلت حجر!', finished: 'حجر وصل البيت!', extra: 'دور إضافي',
       connecting: 'بيتصل بالسيرفر…', reconnecting: 'انقطع الاتصال، بحاول أرجع…', connFail: 'مش قادر أوصل للسيرفر. اتأكد من العنوان في إعدادات السيرفر.',
-      noServer: 'اكتب عنوان السيرفر الأول (إعدادات السيرفر).', noroom: 'الغرفة مش موجودة', full: 'الغرفة مليانة', started: 'اللعبة بدأت بالفعل', gsAbout: 'لودو — العب مع صحابك أونلاين',
+      noServer: 'اكتب عنوان السيرفر الأول (إعدادات السيرفر).', noroom: 'الغرفة مش موجودة', full: 'الغرفة مليانة', started: 'اللعبة بدأت بالفعل', gsAbout: 'لودو — العب مع صحابك أونلاين', playerOnline: 'لاعب أونلاين', searching1: 'بيدوّر دلوقتي',
       noresume: 'الغرفة انتهت', need2: 'لازم لاعبين على الأقل', illegal: 'حركة غير مسموحة', kicked: 'تم إخراجك من الغرفة',
       enterCode: 'اكتب كود الغرفة (4 حروف)', winner: 'الفائز', gameOver: 'انتهت اللعبة', place: 'المركز',
       copied: 'اتنسخ الكود', shareMsg: 'تعالى العب لودو معايا! كود الغرفة: ', srvOk: 'السيرفر شغال ✓', srvBad: 'السيرفر مش بيرد', srvChecking: 'بيجرب الاتصال…',
@@ -62,7 +62,7 @@
       rolled: 'rolled', noMove: 'no move available', tripleSix: 'three sixes in a row, turn lost',
       captured: 'Captured a token!', finished: 'A token got home!', extra: 'Extra turn',
       connecting: 'Connecting…', reconnecting: 'Connection lost, reconnecting…', connFail: 'Cannot reach the server. Check the address in Server settings.',
-      noServer: 'Enter the server address first (Server settings).', noroom: 'Room not found', full: 'Room is full', started: 'Game already started', gsAbout: 'Ludo — play online with your friends',
+      noServer: 'Enter the server address first (Server settings).', noroom: 'Room not found', full: 'Room is full', started: 'Game already started', gsAbout: 'Ludo — play online with your friends', playerOnline: 'player online', searching1: 'player searching now',
       noresume: 'That room has ended', need2: 'Need at least 2 players', illegal: 'Illegal move', kicked: 'You were removed from the room',
       enterCode: 'Enter the 4-letter room code', winner: 'Winner', gameOver: 'Game over', place: 'Place',
       copied: 'Code copied', shareMsg: 'Come play Ludo with me! Room code: ', srvOk: 'Server is up ✓', srvBad: 'Server not responding', srvChecking: 'Testing…',
@@ -1098,14 +1098,14 @@
       var b = document.createElement('button'); b.className = 'sw' + (id === board ? ' sel' : '');
       var pv = THEME_PV[id];
       b.innerHTML = '<div class="pv" style="background:' + pv[1] + '"><i style="background:' + pv[0] + '"></i><i style="background:' + pv[0] + '"></i><i style="background:' + pv[0] + '"></i><i style="background:' + pv[0] + '"></i></div><span>' + t('th_' + id) + '</span>';
-      b.onclick = function () { board = id; set('board', id); applySettings(); };
+      b.onclick = function () { board = id; set('board', id); g.querySelectorAll('button').forEach(function (x) { x.classList.toggle('sel', x === b); }); applySettings(); };
       g.appendChild(b);
     });
     var sc = $('set-schemes'); sc.innerHTML = '';
     Object.keys(SCHEMES).forEach(function (id) {
       var b = document.createElement('button'); b.className = 'sw' + (id === scheme ? ' sel' : '');
       b.innerHTML = '<div class="pv" style="background:var(--card)">' + SCHEMES[id].map(function (c) { return '<i style="background:' + c + '"></i>'; }).join('') + '</div><span>' + t('sc_' + id) + '</span>';
-      b.onclick = function () { scheme = id; set('scheme', id); setScheme(id); applySettings(); };
+      b.onclick = function () { scheme = id; set('scheme', id); setScheme(id); sc.querySelectorAll('button').forEach(function (x) { x.classList.toggle('sel', x === b); }); applySettings(); };
       sc.appendChild(b);
     });
     function seg(id, cur, fn) { document.querySelectorAll('#' + id + ' button').forEach(function (b) { b.classList.toggle('sel', b.getAttribute('data-v') === cur); b.onclick = function () { fn(b.getAttribute('data-v')); }; }); }
@@ -1787,6 +1787,7 @@
     var n = hideN ? '' : String(LIVE.n);
     ['livecnt', 'on-live-n'].forEach(function (id) { if ($(id)) $(id).textContent = n; });
     var lv = document.querySelector('#b-online .live'); if (lv) lv.classList.toggle('hidden', hideN); // no number, no label: nothing fake
+    var em = document.querySelector('#b-online .live em'); if (em) em.textContent = t(LIVE.n === 1 ? 'playerOnline' : 'playersOnline');
     var core = document.querySelector('.radar2 .core'); if (core) core.style.opacity = hideN ? '0.35' : '';
     var hideR = LIVE.r == null || LIVE.r <= 0;
     if ($('on-rooms')) { $('on-rooms').textContent = hideR ? '' : String(LIVE.r); var rp = $('on-rooms').parentElement; if (rp) rp.style.visibility = hideR ? 'hidden' : ''; }
@@ -1816,7 +1817,7 @@
   }
   function setQStat(m) {
     S.qstat = m;
-    var txt = m.n + ' ' + t('searchingN') + (m.waited ? ' · ' + m.waited + 's' : '');
+    var txt = m.n + ' ' + t(m.n === 1 ? 'searching1' : 'searchingN') + (m.waited ? ' · ' + m.waited + 's' : '');
     if (m.names && m.names.length) txt += '\n' + m.names.join(' · ');
     if (m.startsIn != null) txt += '\n' + t('startsIn') + ' ' + m.startsIn + 's';
     $('qm-stat').textContent = txt;

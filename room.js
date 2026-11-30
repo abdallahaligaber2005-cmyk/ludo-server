@@ -88,6 +88,7 @@
 
   Room.prototype.join = function (conn, name, userId, prof) {
     if (this.phase !== 'lobby') return { err: 'started' };
+    var dup = this.byConn(conn); if (dup) return { player: dup }; // same socket joining twice: reuse the seat, never duplicate it
     if (this.players.length >= MAX) return { err: 'full' };
     prof = prof || {};
     var av = validAvatar(prof.av);

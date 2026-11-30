@@ -33,7 +33,7 @@
       rolled: 'طلع', noMove: 'مفيش حركة متاحة', tripleSix: 'ثلاث ستات ورا بعض، الدور ضاع',
       captured: 'أكلت حجر!', finished: 'حجر وصل البيت!', extra: 'دور إضافي',
       connecting: 'بيتصل بالسيرفر…', reconnecting: 'انقطع الاتصال، بحاول أرجع…', connFail: 'مش قادر أوصل للسيرفر. اتأكد من العنوان في إعدادات السيرفر.',
-      noServer: 'اكتب عنوان السيرفر الأول (إعدادات السيرفر).', noroom: 'الغرفة مش موجودة', full: 'الغرفة مليانة', started: 'اللعبة بدأت بالفعل',
+      noServer: 'اكتب عنوان السيرفر الأول (إعدادات السيرفر).', noroom: 'الغرفة مش موجودة', full: 'الغرفة مليانة', started: 'اللعبة بدأت بالفعل', gsAbout: 'لودو — العب مع صحابك أونلاين',
       noresume: 'الغرفة انتهت', need2: 'لازم لاعبين على الأقل', illegal: 'حركة غير مسموحة', kicked: 'تم إخراجك من الغرفة',
       enterCode: 'اكتب كود الغرفة (4 حروف)', winner: 'الفائز', gameOver: 'انتهت اللعبة', place: 'المركز',
       copied: 'اتنسخ الكود', shareMsg: 'تعالى العب لودو معايا! كود الغرفة: ', srvOk: 'السيرفر شغال ✓', srvBad: 'السيرفر مش بيرد', srvChecking: 'بيجرب الاتصال…',
@@ -62,7 +62,7 @@
       rolled: 'rolled', noMove: 'no move available', tripleSix: 'three sixes in a row, turn lost',
       captured: 'Captured a token!', finished: 'A token got home!', extra: 'Extra turn',
       connecting: 'Connecting…', reconnecting: 'Connection lost, reconnecting…', connFail: 'Cannot reach the server. Check the address in Server settings.',
-      noServer: 'Enter the server address first (Server settings).', noroom: 'Room not found', full: 'Room is full', started: 'Game already started',
+      noServer: 'Enter the server address first (Server settings).', noroom: 'Room not found', full: 'Room is full', started: 'Game already started', gsAbout: 'Ludo — play online with your friends',
       noresume: 'That room has ended', need2: 'Need at least 2 players', illegal: 'Illegal move', kicked: 'You were removed from the room',
       enterCode: 'Enter the 4-letter room code', winner: 'Winner', gameOver: 'Game over', place: 'Place',
       copied: 'Code copied', shareMsg: 'Come play Ludo with me! Room code: ', srvOk: 'Server is up ✓', srvBad: 'Server not responding', srvChecking: 'Testing…',
@@ -178,6 +178,7 @@
     buildSettings(); renderAcct(); buildReacts();
     if (pawnsFor !== scheme) buildDefs();
     if (S.view) { B.built = false; renderView(); }
+    if (!S.view) drawHero(); // theme/scheme changes repaint the home preview board immediately
   }
   function buildTools(id) {
     var el = $(id); if (!el) return;
@@ -188,7 +189,32 @@
     mk(sound ? ICON.snd : ICON.mute, function () { sound = !sound; set('sound', sound ? '1' : '0'); applySettings(); }, 'sound');
     if (id === 'tools-home') mk('<span style="font-size:17px;font-weight:900">?</span>', function () { openTut(); }, 'howto');
     if (id === 'tools-home') mk(ICON.gear, function () { show('settings'); }, 'settings');
+    if (id === 'tools-game' || id === 'tools-lobby') mk(ICON.gear, openGSettings, 'settings');
     if (id === 'tools-lobby' || id === 'tools-game') { var cb = mk(ICON.chat, openChat, 'chat'); cb.id = 'chatbtn-' + id; cb.classList.toggle('hidden', S.mode !== 'online'); var mb = mk(ICON.mic, micTap, 'mic'); mb.className += ' micbtn'; var hb = mk(ICON.close, micHang, 'hangup'); hb.className += ' hangbtn hidden'; mb.classList.toggle('hidden', S.mode !== 'online'); var bd = document.createElement('span'); bd.className = 'badge hidden'; cb.appendChild(bd); }
+  }
+
+  /* ---------- in-game quick settings ---------- */
+  function openGSettings() {
+    var sh = $('gsheet'); if (!sh) return;
+    sh.classList.remove('hidden');
+    var seg2 = function (id, cur, fn) { document.querySelectorAll('#' + id + ' button').forEach(function (b) { b.classList.toggle('sel', b.getAttribute('data-v') === cur); b.onclick = function () { fn(b.getAttribute('data-v')); }; }); };
+    seg2('gs-snd', sound ? '1' : '0', function (v) { sound = v === '1'; set('sound', v); applySettings(); openGSettings(); });
+    seg2('gs-lang', lang, function (v) { lang = v; set('lang', v); applySettings(); openGSettings(); });
+    var nm = $('gs-name'), ac = acct();
+    nm.value = ac ? ac.user : playerName(); nm.readOnly = !!ac;
+    nm.onchange = function () { var v = nm.value.trim().slice(0, 14); if (v) { set('name', v); if ($('name')) $('name').value = v; } };
+    var av = $('gs-av'); av.innerHTML = '';
+    EMO.slice(0, 12).forEach(function (e) { var b = document.createElement('button'); b.textContent = e; if (myAvatar() === 'e:' + e) b.className = 'sel'; b.onclick = function () { setAvatar('e:' + e); openGSettings(); }; av.appendChild(b); });
+    $('gs-about').textContent = t('gsAbout') + ' · v' + APPV;
+    $('b-gs-close').textContent = t('cancel');
+    $('b-gs-close').onclick = function () { sh.classList.add('hidden'); };
+    $('gs-title').textContent = t('settings');
+    var l1 = $('gs-l1'); if (l1) l1.textContent = t('soundL');
+    var l2 = $('gs-l2'); if (l2) l2.textContent = t('language');
+    var l3 = $('gs-l3'); if (l3) l3.textContent = t('yourName');
+    var l4 = $('gs-l4'); if (l4) l4.textContent = t('pickAvatar');
+    var b0 = document.querySelector('#gs-snd [data-v="1"]'); if (b0) b0.textContent = t('on');
+    var b1 = document.querySelector('#gs-snd [data-v="0"]'); if (b1) b1.textContent = t('off');
   }
 
   /* ---------- screens ---------- */
@@ -270,7 +296,7 @@
   function sendNet(m) { if (S.net) S.net.send(m); }
 
   function onMsg(m) {
-    if (m.t === 'qstat') { setQStat(m); return; }
+    if (m.t === 'qstat') { banner(''); setQStat(m); return; }
     if (m.t === 'qcancelled') { queueUi(false); if (S.net) { S.net.resend = null; S.net.close(); } S.net = null; toast(t('otherDevice')); return; }
     if (m.t === 'joined') {
       if (S.net) S.net.resend = null;
@@ -826,7 +852,7 @@
   }
 
   /* ---------- hero art ---------- */
-  function drawHero() { var h = $('hero'); h.setAttribute('viewBox', '0 0 15 15'); drawBoard(h, true); drawCenter(h); }
+  function drawHero() { var h = $('hero'); if (!h) return; h.innerHTML = ''; h.setAttribute('viewBox', '0 0 15 15'); drawBoard(h, true); drawCenter(h); }
 
   /* ---------- actions ---------- */
   function playerName() {
@@ -848,7 +874,7 @@
     S.mode = 'online'; S.session = null;
     if (S.net) S.net.close();
     S.net = new Net(url);
-    banner(t('connecting')); setTimeout(function () { if (S.net && !S.view && !S.session) banner(t('waking')); }, 4000);
+    banner(t('connecting')); setTimeout(function () { if (S.net && (!S.net.ws || S.net.ws.readyState !== 1) && !S.view && !S.session) banner(t('waking')); }, 4000); // only when the socket really has not opened: a live queue must never show a waking banner
     var base = { name: playerName() };
     var tk = getTicket(); if (tk) base.ticket = tk;
     var ac = acct(); if (ac && ac.token) base.token = ac.token;
@@ -1087,7 +1113,6 @@
     seg('set-mode', theme, function (v) { theme = v; set('theme', v); applySettings(); });
     seg('set-lang', lang, function (v) { lang = v; set('lang', v); applySettings(); });
     seg('set-snd', sound ? '1' : '0', function (v) { sound = v === '1'; set('sound', v); applySettings(); });
-    var mv = $('set-vol'); if (mv) { mv.value = Math.round(musVol() * 100); mv.oninput = function () { set('musicvol', mv.value / 100); musApply(); }; }
   }
 
   /* ---------- chat + reactions ---------- */
@@ -1758,9 +1783,13 @@
     } catch (e) {}
   }
   function paintLive() {
-    var n = LIVE.n == null ? '·' : String(LIVE.n);
+    var hideN = LIVE.n == null || LIVE.n <= 0;
+    var n = hideN ? '' : String(LIVE.n);
     ['livecnt', 'on-live-n'].forEach(function (id) { if ($(id)) $(id).textContent = n; });
-    if ($('on-rooms')) $('on-rooms').textContent = LIVE.r == null ? '·' : LIVE.r;
+    var lv = document.querySelector('#b-online .live'); if (lv) lv.classList.toggle('hidden', hideN); // no number, no label: nothing fake
+    var core = document.querySelector('.radar2 .core'); if (core) core.style.opacity = hideN ? '0.35' : '';
+    var hideR = LIVE.r == null || LIVE.r <= 0;
+    if ($('on-rooms')) { $('on-rooms').textContent = hideR ? '' : String(LIVE.r); var rp = $('on-rooms').parentElement; if (rp) rp.style.visibility = hideR ? 'hidden' : ''; }
     if ($('on-friends-on')) $('on-friends-on').textContent = Soc.friends.filter(function (f) { return f.on; }).length;
   }
   function buildOrbit() {

@@ -33,7 +33,8 @@ function verifyTicket(ticket) {
 // NOTE: on Render free the disk is ephemeral. The client keeps its credentials and silently re-creates
 // the account after a redeploy, and signed session tokens stay valid because they are stateless.
 const DATA_FILE = process.env.DATA_FILE || path.join(require('os').tmpdir(), 'ludo-accounts.json');
-const SESSION_KEY = process.env.SESSION_SECRET || LUDO_SECRET || crypto.randomBytes(32).toString('hex');
+let SESSION_KEY = process.env.SESSION_SECRET || LUDO_SECRET || crypto.randomBytes(32).toString('hex');
+const KEY_FROM_ENV = !!(process.env.SESSION_SECRET || LUDO_SECRET);
 const MAX_ACCOUNTS = 20000;
 let accounts = {};
 try { accounts = JSON.parse(fs.readFileSync(DATA_FILE, 'utf8')) || {}; } catch (e) {}
@@ -60,6 +61,12 @@ async function loadAccounts() {
     let n = 0;
     for (let i = 0; i + 1 < r.result.length; i += 2) { try { accounts[r.result[i]] = JSON.parse(r.result[i + 1]); n++; } catch (e) {} }
     upReady = true; console.log('Upstash: loaded ' + n + ' accounts');
+    // no SESSION_SECRET configured: keep one signing key in Upstash so logins survive restarts and sleeps
+    if (!KEY_FROM_ENV) {
+      const kr = await upCall('', ['GET', 'ludo:sessionkey']);
+      if (kr && typeof kr.result === 'string' && kr.result.length >= 32) SESSION_KEY = kr.result;
+      else if (kr) await upCall('', ['SET', 'ludo:sessionkey', SESSION_KEY]);
+    }
   } else console.log('Upstash: load failed, using local file only');
 }
 const dirty = new Set();
@@ -75,6 +82,7 @@ function saveAcct(k) { if (k) dirty.add(k); if (!saveT) saveT = setTimeout(flush
 function saveAccounts() { Object.keys(accounts).forEach(k => dirty.add(k)); if (!saveT) saveT = setTimeout(flushAccounts, 1200); }
 process.on('SIGTERM', () => { try { flushAccounts(); } catch (e) {} setTimeout(() => process.exit(0), 1500); });
 const UNAME = /^[A-Za-z0-9_\u0621-\u064A]{3,14}$/;
+const EMAIL_RE = /^[A-Za-z0-9._%+\-]{1,64}@[A-Za-z0-9\-]+(\.[A-Za-z0-9\-]+)*\.[A-Za-z]{2,}$/;
 const key = (u) => u.toLowerCase();
 function hashPw(pw, salt) { return crypto.scryptSync(pw, salt, 32, { N: 4096 }).toString('hex'); }
 function mkToken(u) {
@@ -116,7 +124,7 @@ const server = http.createServer((req, res) => {
     res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' });
     return res.end('<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Ludo</title><body style="margin:0;background:#0f1222;color:#fff;font-family:system-ui;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;gap:18px"><h2>Ludo</h2><div id=b></div><p id=m style="opacity:.7"></p><script src="https://accounts.google.com/gsi/client" async defer></script><script>var CID=' + JSON.stringify(GOOGLE_CLIENT_ID) + ';function init(){if(!window.google||!google.accounts){return setTimeout(init,200)}google.accounts.id.initialize({client_id:CID,callback:function(r){document.getElementById("m").textContent="...";location.href="ludo://auth?c="+encodeURIComponent(r.credential)}});google.accounts.id.renderButton(document.getElementById("b"),{theme:"filled_blue",size:"large",shape:"pill",text:"continue_with"})}init()</script>');
   }
-  if (u === '/health') { res.writeHead(200, { 'content-type': 'application/json' }); return res.end(JSON.stringify({ ok: true, rooms: rooms.size, v: '1.5', google: !!GOOGLE_CLIENT_ID })); }
+  if (u === '/health') { res.writeHead(200, { 'content-type': 'application/json' }); return res.end(JSON.stringify({ ok: true, rooms: rooms.size, v: '1.6', google: !!GOOGLE_CLIENT_ID })); }
   if (u === '/') u = '/index.html';
   const f = path.normalize(path.join(WEB, u));
   if (EMBED[u] && !fs.existsSync(f)) { res.writeHead(200, { 'content-type': EMBED[u][0], 'cache-control': 'no-cache' }); return res.end(Buffer.from(EMBED[u][1], 'base64')); }
@@ -221,7 +229,7 @@ function googleAccount(j) {
   let u = '', tries = 0; do { u = base + (1000 + crypto.randomInt(9000)); tries++; } while ((accounts[key(u)] || !UNAME.test(u)) && tries < 30);
   if (accounts[key(u)] || !UNAME.test(u)) return null;
   const salt = crypto.randomBytes(16).toString('hex');
-  const a = accounts[key(u)] = { u, salt, h: hashPw(crypto.randomBytes(24).toString('hex'), salt), av: null, gsub: j.sub, created: Date.now() };
+  const a = accounts[key(u)] = { u, salt, h: hashPw(crypto.randomBytes(24).toString('hex'), salt), av: null, gsub: j.sub, em: String(j.email || '').toLowerCase() || undefined, created: Date.now() };
   ensure(a); saveAcct(key(u)); return a;
 }
 Object.keys(accounts).forEach(k => ensure(accounts[k]));
@@ -236,7 +244,11 @@ function sendKey(k, o) { const s = online.get(k); if (s) s.forEach(c => c.send(o
 function fview(k) { const a = accounts[k]; if (!a) return null; return { u: a.u, av: a.av || null, on: isOn(k), rating: a.rating, tier: tierOf(a.rating), level: levelOf(a.xp) }; }
 function profileOf(a) {
   const lvl = levelOf(a.xp);
-  return { user: a.u, av: a.av || null, code: a.code, rating: a.rating, tier: tierOf(a.rating), xp: a.xp, level: lvl, lvlFrom: xpFor(lvl), lvlTo: xpFor(lvl + 1), wins: a.wins, games: a.games, rgames: a.rgames, streak: a.streak, ach: a.ach, dailyReady: a.lastDay !== today() };
+  return { user: a.u, av: a.av || null, code: a.code, rating: a.rating, tier: tierOf(a.rating), xp: a.xp, level: lvl, lvlFrom: xpFor(lvl), lvlTo: xpFor(lvl + 1), wins: a.wins, games: a.games, losses: Math.max(0, a.games - a.wins), winPct: a.games ? Math.round(100 * a.wins / a.games) : 0, rgames: a.rgames, streak: a.streak, winStreak: a.ws || 0, bestWinStreak: a.bws || 0, created: a.created || null, email: a.em ? a.em.replace(/^(.).*(@.*)$/, '$1***$2') : null, google: !!a.gsub, hist: (a.hist || []).slice(0, 20), ach: a.ach, dailyReady: a.lastDay !== today() };
+}
+function publicProfile(a) {
+  const k = key(a.u);
+  return { user: a.u, av: a.av || null, on: isOn(k), rating: a.rating, tier: tierOf(a.rating), level: levelOf(a.xp), wins: a.wins, games: a.games, losses: Math.max(0, a.games - a.wins), winPct: a.games ? Math.round(100 * a.wins / a.games) : 0, winStreak: a.ws || 0, bestWinStreak: a.bws || 0, created: a.created || null, hist: (a.hist || []).slice(0, 10).map(h => ({ ts: h.ts, won: h.won, ranked: h.ranked, opp: h.opp })) };
 }
 function mePayload(a) {
   const k = key(a.u);
@@ -265,7 +277,7 @@ function rankMatch(room) {
   if (room.phase !== 'over' || room.ranked_done) return;
   room.ranked_done = true;
   const g = room.game; if (!g || g.seq < MIN_SEQ) return;
-  Object.keys(accounts).length; const hs = []; room.players.forEach((p, i) => { if (!p.bot && p.acct && accounts[key(p.acct)]) hs.push({ k: key(p.acct), i }); });
+  Object.keys(accounts).length; const hs = []; room.players.forEach((p, i) => { const nm = p.acct || p.leftAcct; if ((!p.bot || p.leftAcct) && nm && accounts[key(nm)]) hs.push({ k: key(nm), i }); });
   const uniq = [...new Set(hs.map(h => h.k))]; if (uniq.length < 2) return;
   const day = today(), sorted = uniq.slice().sort();
   const pairKey = (x, y) => day + '|' + x + '|' + y;
@@ -284,25 +296,46 @@ function rankMatch(room) {
   uniq.forEach(k => {
     const a = ensure(accounts[k]), won = winner && winner.k === k;
     a.games++; a.xp += 10 + (won ? 25 : 0); if (won) a.wins++;
+    a.ws = won ? (a.ws || 0) + 1 : 0; a.bws = Math.max(a.bws || 0, a.ws);
+    const wk = weekKey(), mo = monthKey(); a.per = a.per || {};
+    if (a.per.w !== wk) a.per = Object.assign(a.per, { w: wk, wg: 0, ww: 0, wp: 0 });
+    if (a.per.m !== mo) a.per = Object.assign(a.per, { m: mo, mg: 0, mw: 0, mp: 0 });
+    a.per.wg++; a.per.mg++; if (won) { a.per.ww++; a.per.mw++; }
+    const before = a.rating;
     if (rankOk) {
       a.rgames++;
       const others = uniq.filter(x => x !== k), opp = others.reduce((t, x) => t + ensure(accounts[x]).rating, 0) / others.length;
       const exp = 1 / (1 + Math.pow(10, (opp - a.rating) / 400));
       a.rating = Math.max(100, Math.round(a.rating + 24 * ((won ? 1 : 0) - exp)));
     }
+    const dr = a.rating - before; a.per.wp += dr; a.per.mp += dr;
+    a.hist = a.hist || []; a.hist.unshift({ ts: Date.now(), won: !!won, ranked: rankOk, dr, opp: uniq.filter(x => x !== k).map(x => accounts[x].u) }); if (a.hist.length > 30) a.hist.length = 30;
     checkAch(k); saveAcct(k); pushMe(k);
-    sendKey(k, { t: 'gameres', won: !!won, ranked: rankOk, rating: a.rating, xp: a.xp });
+    sendKey(k, { t: 'gameres', won: !!won, ranked: rankOk, rating: a.rating, xp: a.xp, dr });
   });
 }
-let lbCache = { at: 0, rows: [] };
-function leaderboard() {
-  if (Date.now() - lbCache.at < 20000) return lbCache.rows;
-  const rows = Object.keys(accounts).map(k => accounts[k]).filter(a => a.rgames > 0).sort((x, y) => y.rating - x.rating || y.wins - x.wins).slice(0, 100).map((a, i) => ({ n: i + 1, u: a.u, av: a.av || null, rating: a.rating, tier: tierOf(a.rating), wins: a.wins }));
-  lbCache = { at: Date.now(), rows }; return rows;
+function weekKey() { const d = new Date(); const t = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate())); const day = t.getUTCDay() || 7; t.setUTCDate(t.getUTCDate() + 4 - day); const y0 = new Date(Date.UTC(t.getUTCFullYear(), 0, 1)); return t.getUTCFullYear() + '-W' + Math.ceil(((t - y0) / 864e5 + 1) / 7); }
+function monthKey() { return new Date().toISOString().slice(0, 7); }
+let lbCache = { at: 0, rows: [] }, lbCaches = {};
+function leaderboard(kind) {
+  kind = kind === 'weekly' || kind === 'monthly' ? kind : 'global';
+  const c = lbCaches[kind]; if (c && Date.now() - c.at < 20000) return c.rows;
+  const wk = weekKey(), mo = monthKey();
+  let list = Object.keys(accounts).map(k => accounts[k]);
+  let rows;
+  if (kind === 'global') rows = list.filter(a => a.rgames > 0).sort((x, y) => y.rating - x.rating || y.wins - x.wins);
+  else {
+    const f = kind === 'weekly' ? ['w', 'wg', 'ww', 'wp', wk] : ['m', 'mg', 'mw', 'mp', mo];
+    rows = list.filter(a => a.per && a.per[f[0]] === f[4] && a.per[f[1]] > 0).sort((x, y) => y.per[f[2]] - x.per[f[2]] || y.per[f[3]] - x.per[f[3]] || y.rating - x.rating);
+    rows = rows.map(a => ({ a, _pw: a.per[f[2]], _pg: a.per[f[1]] }));
+  }
+  rows = rows.slice(0, 100).map((x, i) => { const a = x.a || x; const _pw = x._pw, _pg = x._pg; return { n: i + 1, u: a.u, av: a.av || null, rating: a.rating, tier: tierOf(a.rating), wins: kind === 'global' ? a.wins : _pw, games: kind === 'global' ? a.games : _pg, losses: kind === 'global' ? Math.max(0, a.games - a.wins) : _pg - _pw, streak: a.ws || 0 }; });
+  lbCaches[kind] = { at: Date.now(), rows }; return rows;
 }
 
 /* matchmaking queue */
 const queue = []; // {conn, k, name, ts, ip, av}
+const QUEUE_BOT_MS = +process.env.QUEUE_BOT_SEC ? +process.env.QUEUE_BOT_SEC * 1000 : 35000; // wait this long for a human before filling with bots
 function qRemove(conn) { const i = queue.findIndex(q => q.conn === conn); if (i >= 0) queue.splice(i, 1); }
 function newRoom(opts) {
   const r = new Room(newCode(), { turnMs: TURN_MS, botMs: BOT_MS, onChange: (x) => { reportMatch(x); rankMatch(x); } });
@@ -330,16 +363,17 @@ function qTick() {
     i = -1; break;
   }
   for (let i = queue.length - 1; i >= 0; i--) {
-    const q = queue[i]; if (now - q.ts < 15000) continue;
+    const q = queue[i]; if (now - q.ts < QUEUE_BOT_MS) continue;
     queue.splice(i, 1);
     const r = newRoom({ ranked: false });
     if (seat(r, q)) { r.broadcast(); q.conn.send({ t: 'matched', ranked: false, bots: true }); r.handle(q.conn, { t: 'addBot' }); r.handle(q.conn, { t: 'addBot' }); r.handle(q.conn, { t: 'addBot' }); setTimeout(() => { if (r.phase === 'lobby') r.handle(q.conn, { t: 'start' }); }, 2500); }
   }
 }
 setInterval(qTick, 1000);
+setInterval(() => { if (!queue.length) return; const n = queue.length; queue.forEach(q => { try { q.conn.send({ t: 'qstat', n, waited: Math.round((Date.now() - q.ts) / 1000), botIn: Math.max(0, Math.round((QUEUE_BOT_MS - (Date.now() - q.ts)) / 1000)) }); } catch (e) {} }); }, 3000);
 
 if (process.env.LUDO_TEST) global.__t = { rankMatch, accounts, rankPair };
-const SOC = new Set(['hello', 'me', 'fadd', 'facc', 'fdec', 'frem', 'fblock', 'funblock', 'invite', 'daily', 'qm', 'qcancel', 'lb']);
+const SOC = new Set(['prof', 'hello', 'me', 'fadd', 'facc', 'fdec', 'frem', 'fblock', 'funblock', 'invite', 'daily', 'qm', 'qcancel', 'lb']);
 function handleSocial(conn, m, ip) {
   if (!SOC.has(m.t)) return false;
   const out = (o) => conn.send(Object.assign({ t: m.t + 'res' }, o));
@@ -347,14 +381,16 @@ function handleSocial(conn, m, ip) {
   if (m.t === 'qm') {
     qRemove(conn);
     const k = a0 ? key(a0.u) : null;
+    if (k) for (let i = queue.length - 1; i >= 0; i--) if (queue[i].k === k) { try { queue[i].conn.send({ t: 'qcancelled' }); } catch (e) {} queue.splice(i, 1); } // same account on a second device: newest wins
     if (queue.length > 500) return out({ err: 'busy' }) || true;
     queue.push({ conn, k, name: String(m.name || 'Player').slice(0, 14), ts: Date.now(), ip, av: validAvatar(m.av) });
     conn.send({ t: 'qmres', ok: true, ranked: !!k }); return true;
   }
   if (m.t === 'qcancel') { qRemove(conn); out({ ok: true }); return true; }
-  if (m.t === 'lb') { const rows = leaderboard(); out({ rows, me: a0 ? rows.findIndex(r => r.u === a0.u) + 1 : 0 }); return true; }
+  if (m.t === 'lb') { const rows = leaderboard(m.kind); out({ kind: m.kind || 'global', rows, me: a0 ? rows.findIndex(r => r.u === a0.u) + 1 : 0 }); return true; }
   if (!a0) { out({ err: 'badtoken' }); return true; }
   const a = ensure(a0), k = key(a.u);
+  if (m.t === 'prof') { const t = accounts[key(String(m.u || ''))]; if (!t) return out({ err: 'nouser' }) || true; out({ p: publicProfile(ensure(t)) }); return true; }
   if (m.t === 'hello') {
     if (conn.key && conn.key !== k) { const s = online.get(conn.key); if (s) s.delete(conn); }
     conn.key = k; if (!online.has(k)) online.set(k, new Set());
@@ -447,15 +483,19 @@ wss.on('connection', (ws, req) => {
         if (accounts[key(u)]) { accounts[key(u)].av = av; saveAcct(key(u)); }
         return out({ ok: true, user: u, av });
       }
-      const u = String(m.user || '').trim(), pw = String(m.pass || '');
+      let u = String(m.user || '').trim(); const pw = String(m.pass || '');
+      let email = String(m.email || '').trim().toLowerCase();
+      if (m.t === 'login' && u.indexOf('@') > 0) { const ek = Object.keys(accounts).find(x => accounts[x].em === u.toLowerCase()); if (!ek) return out({ err: 'nouser' }); u = accounts[ek].u; }
       if (!UNAME.test(u)) return out({ err: 'badname' });
-      if (pw.length < 4 || pw.length > 64) return out({ err: 'badpass' });
+      if (pw.length > 64 || !pw.length || (m.t === 'register' && pw.length < 6)) return out({ err: 'badpass' });
       const a = accounts[key(u)];
       if (m.t === 'register') {
+        if (!EMAIL_RE.test(email) || email.length > 120) return out({ err: 'bademail' });
         if (a) return out({ err: 'taken' });
+        if (Object.keys(accounts).some(x => accounts[x].em === email)) return out({ err: 'emailtaken' });
         if (Object.keys(accounts).length >= MAX_ACCOUNTS) return out({ err: 'full' });
         const salt = crypto.randomBytes(16).toString('hex'), av = validAvatar(m.av);
-        accounts[key(u)] = { u, salt, h: hashPw(pw, salt), av, created: Date.now() }; ensure(accounts[key(u)]); saveAcct(key(u));
+        accounts[key(u)] = { u, em: email, salt, h: hashPw(pw, salt), av, created: Date.now() }; ensure(accounts[key(u)]); saveAcct(key(u));
         return out({ ok: true, user: u, token: mkToken(u), av });
       }
       if (!a) return out({ err: 'nouser' });

@@ -124,7 +124,7 @@ const server = http.createServer((req, res) => {
     res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' });
     return res.end('<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Ludo</title><body style="margin:0;background:#0f1222;color:#fff;font-family:system-ui;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;gap:18px"><h2>Ludo</h2><div id=b></div><p id=m style="opacity:.7"></p><script src="https://accounts.google.com/gsi/client" async defer></script><script>var CID=' + JSON.stringify(GOOGLE_CLIENT_ID) + ';function init(){if(!window.google||!google.accounts){return setTimeout(init,200)}google.accounts.id.initialize({client_id:CID,callback:function(r){document.getElementById("m").textContent="...";location.href="ludo://auth?c="+encodeURIComponent(r.credential)}});google.accounts.id.renderButton(document.getElementById("b"),{theme:"filled_blue",size:"large",shape:"pill",text:"continue_with"})}init()</script>');
   }
-  if (u === '/health') { res.writeHead(200, { 'content-type': 'application/json', 'access-control-allow-origin': '*' }); const qn = {}; Object.keys(QMODES).forEach(md => { qn[md] = queue.filter(q => q.mode === md).length; }); return res.end(JSON.stringify({ ok: true, rooms: rooms.size, online: wss.clients.size, v: '1.9', google: !!GOOGLE_CLIENT_ID, qn })); }
+  if (u === '/health') { res.writeHead(200, { 'content-type': 'application/json', 'access-control-allow-origin': '*' }); const qn = {}; Object.keys(QMODES).forEach(md => { qn[md] = queue.filter(q => q.mode === md).length; }); return res.end(JSON.stringify({ ok: true, rooms: rooms.size, online: wss.clients.size, v: '1.9.2', google: !!GOOGLE_CLIENT_ID, qn })); }
   if (u === '/') u = '/index.html';
   const f = path.normalize(path.join(WEB, u));
   if (EMBED[u] && !fs.existsSync(f)) { res.writeHead(200, { 'content-type': EMBED[u][0], 'cache-control': 'no-cache' }); return res.end(Buffer.from(EMBED[u][1], 'base64')); }
@@ -344,10 +344,9 @@ function leaderboard(kind) {
    modes: '1v1' (2 players), '2v2' (4 players, teams 0+2 vs 1+3), 'ffa4' (4-player free-for-all). */
 const QMODES = { '1v1': { n: 2, teams: false }, '2v2': { n: 4, teams: true }, 'ffa4': { n: 4, teams: false } };
 const queue = []; // {conn, k, name, ts, ip, av, mode}
-const QUEUE_BOT_MS = +process.env.QUEUE_BOT_SEC ? +process.env.QUEUE_BOT_SEC * 1000 : 35000; // wait this long for a human before filling with bots
 function qRemove(conn) { const i = queue.findIndex(q => q.conn === conn); if (i >= 0) queue.splice(i, 1); }
 function newRoom(opts) {
-  const r = new Room(newCode(), { turnMs: TURN_MS, botMs: BOT_MS, onChange: (x) => { reportMatch(x); rankMatch(x); } });
+  const r = new Room(newCode(), { turnMs: TURN_MS, botMs: BOT_MS, noBots: true, onChange: (x) => { reportMatch(x); rankMatch(x); } });
   r.onReportLog = onReportLog; rooms.set(r.code, r); Object.assign(r, opts || {}); return r;
 }
 function seat(r, q) {
@@ -406,21 +405,10 @@ function qTick() {
       again = true;
     }
   }
-  // bot fill: a player waiting past QUEUE_BOT_MS gets a bot-filled game (unranked)
-  for (let i = queue.length - 1; i >= 0; i--) {
-    const q = queue[i]; if (now - q.ts < QUEUE_BOT_MS) continue;
-    queue.splice(i, 1);
-    const mode = QMODES[q.mode] ? q.mode : '1v1', def = QMODES[mode];
-    const r = newRoom({ ranked: false, mode: def.teams ? 'teams' : 'classic', matchMode: mode });
-    if (seat(r, q)) {
-      r.broadcast(); q.conn.send({ t: 'matched', ranked: false, bots: true, mode });
-      for (let b = 0; b < def.n - 1; b++) r.handle(q.conn, { t: 'addBot' });
-      setTimeout(() => { if (r.phase === 'lobby') r.handle(q.conn, { t: 'start' }); }, 2500);
-    }
-  }
+  // no bot fill: queues wait for real players only, a match starts when the mode fills up
 }
 setInterval(qTick, 1000);
-setInterval(() => { if (!queue.length) return; queue.forEach(q => { const n = queue.filter(x => x.mode === q.mode).length; try { q.conn.send({ t: 'qstat', n, waited: Math.round((Date.now() - q.ts) / 1000), botIn: Math.max(0, Math.round((QUEUE_BOT_MS - (Date.now() - q.ts)) / 1000)) }); } catch (e) {} }); }, 3000);
+setInterval(() => { if (!queue.length) return; queue.forEach(q => { const n = queue.filter(x => x.mode === q.mode).length; try { q.conn.send({ t: 'qstat', n, waited: Math.round((Date.now() - q.ts) / 1000) }); } catch (e) {} }); }, 3000);
 
 if (process.env.LUDO_TEST) global.__t = { rankMatch, accounts, rankPair };
 const SOC = new Set(['prof', 'hello', 'me', 'fadd', 'facc', 'fdec', 'frem', 'fblock', 'funblock', 'invite', 'daily', 'qm', 'qcancel', 'lb']);

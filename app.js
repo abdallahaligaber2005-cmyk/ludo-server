@@ -152,8 +152,8 @@
   }
 
   /* ---------- screens ---------- */
-  var screens = ['home', 'bots', 'lobby', 'game', 'profile', 'settings'];
-  function show(n) { screens.forEach(function (s) { $('s-' + s).classList.toggle('hidden', s !== n); }); S.screen = n; var ph = $('pwahint'); if (ph) ph.classList.toggle('ing', n !== 'home'); if (n === 'lobby' || n === 'game') updateChatBtns(); if (n === 'profile') renderProfile(); }
+  var screens = ['home', 'bots', 'lobby', 'game', 'profile', 'settings', 'friends', 'lb'];
+  function show(n) { screens.forEach(function (s) { $('s-' + s).classList.toggle('hidden', s !== n); }); S.screen = n; var ph = $('pwahint'); if (ph) ph.classList.toggle('ing', n !== 'home'); if (n === 'lobby' || n === 'game') updateChatBtns(); if (n === 'profile') { renderProfile(); renderStats(); if (acct()) Soc.send({ t: 'me' }); } }
 
   /* ---------- state ---------- */
   var S = { screen: 'home', view: null, net: null, mode: null, session: null, avs: {}, chat: [], unread: 0 };
@@ -227,7 +227,9 @@
       if (S.mode === 'online') set('session', JSON.stringify({ code: m.code, secret: m.secret, server: S.net && S.net.url }));
       return;
     }
-    if (m.t === 'state') { onState(m.s); return; }
+    if (m.t === 'matched') { queueUi(true, true); return; }
+    if (m.t === 'qmres') return;
+    if (m.t === 'state') { if (m.s && m.s.phase === 'playing' && S.lastRes) { S.lastRes = null; var rp = $('r-prog'); if (rp) rp.classList.add('hidden'); } queueUi(false); onState(m.s); return; }
     if (m.t === 'rtc') { onRtc(m); return; }
     if (m.t === 'avs') { for (var k in m.m) S.avs[k] = m.m[k]; if (S.view) { renderView(true, true); if (S.screen === 'lobby') renderLobby(); } return; }
     if (m.t === 'chathist') { S.chat = m.list || []; renderChat(); return; }
@@ -236,7 +238,7 @@
     if (m.t === 'info') { toast(t(m.code)); return; }
     if (m.t === 'error') {
       if (m.code === 'noresume') { S.session = null; set('session', ''); toast(t('noresume')); goHome(); return; }
-      toast(t(m.code) || m.code);
+      queueUi(false); toast(t(m.code) || m.code);
       if (m.code === 'muted' || m.code === 'slow') return;
       if (!S.session) { if (S.net) S.net.close(); S.net = null; }
       return;
@@ -688,6 +690,7 @@
     $('b-start').disabled = s.players.length < 2;
     $('b-addbot').disabled = s.players.length >= 4;
     $('b-share').classList.toggle('hidden', S.mode === 'local');
+    $('b-invite').classList.toggle('hidden', S.mode !== 'online' || !acct());
   }
 
   /* ---------- hero art ---------- */
@@ -761,7 +764,8 @@
     var ac = acct(), b = $('acctav'); if (!b) return;
     var n = avNode(null, ac ? ac.user : t('guest'), 'av', myAvatar()); b.replaceWith(n); n.id = 'acctav';
     $('acctname').textContent = ac ? ac.user : t('guest');
-    $('acctsub').textContent = ac ? t('tapProfile') : t('guestSub');
+    if (!Soc.me || !ac) $('acctsub').textContent = ac ? t('tapProfile') : t('guestSub');
+    renderHomeCard();
     var nm = $('name'); nm.readOnly = !!ac; if (ac) nm.value = ac.user;
   }
   function renderProfile() {
@@ -805,6 +809,39 @@
       ws.onclose = function () { if (!done) { done = true; clearTimeout(to); reject(new Error('conn')); } };
     });
   }
+  // ---- Google sign-in: GIS button on the web, system browser + ludo://auth deep link inside the APK
+  var GG = { id: '', loaded: false };
+  function googleDone(cred) {
+    toast(t('connecting'));
+    rpc({ t: 'google', credential: cred }).then(function (r) {
+      if (!r.ok) return toast(t(r.err) || r.err);
+      setAcct({ user: r.user, token: r.token });
+      if (r.av) set('av', r.av);
+      toast(t('loggedIn')); renderAcct(); renderProfile(); Soc.start();
+    }).catch(function () { toast(t('connFail')); });
+  }
+  window.onGoogleCred = function (c) { googleDone(c); };
+  function httpBase() { var u = serverUrl(); return u ? u.replace(/^ws/i, 'http') : ''; }
+  function initGoogle() {
+    var box = $('g-box'); if (!box || !httpBase()) return;
+    fetch(httpBase() + '/gconfig').then(function (r) { return r.json(); }).then(function (j) {
+      GG.id = j.id || ''; if (!GG.id) return;
+      box.classList.remove('hidden');
+      if (location.protocol === 'file:') {
+        $('g-btn').innerHTML = '<button class="btn gbtn" id="b-google"><b>G</b> ' + t('googleBtn') + '</button>';
+        $('b-google').onclick = function () { location.href = httpBase() + '/gauth'; };
+      } else {
+        var go = function () {
+          if (!window.google || !google.accounts) return setTimeout(go, 300);
+          google.accounts.id.initialize({ client_id: GG.id, callback: function (r) { googleDone(r.credential); } });
+          google.accounts.id.renderButton($('g-btn'), { theme: 'filled_black', size: 'large', shape: 'pill', text: 'continue_with', width: 280 });
+        };
+        if (!GG.loaded) { GG.loaded = true; var sc = document.createElement('script'); sc.src = 'https://accounts.google.com/gsi/client'; sc.async = true; document.head.appendChild(sc); }
+        go();
+      }
+    }).catch(function () {});
+  }
+  if (window.__gcred) { var gc = window.__gcred; window.__gcred = null; setTimeout(function () { googleDone(gc); }, 500); }
   function doAuth(op) {
     var u = ($('p-user').value || '').trim(), p = $('p-pass').value || '';
     if (!u || !p) return;
@@ -816,15 +853,15 @@
       setAcct({ user: r.user, token: r.token, pass: p });
       if (r.av && !myAvatar()) set('av', r.av);
       else if (r.av && op === 'login') set('av', r.av);
-      toast(t(op === 'login' ? 'loggedIn' : 'created')); renderAcct(); renderProfile();
+      toast(t(op === 'login' ? 'loggedIn' : 'created')); renderAcct(); renderProfile(); Soc.start();
     }).catch(function () { btn.disabled = false; banner(''); toast(t('connFail')); });
   }
   // after a server redeploy the account file may be gone: quietly re-create it from the saved credentials
   function healAccount() {
     var ac = acct(); if (!ac || !ac.pass || !serverUrl()) return;
     rpc({ t: 'login', user: ac.user, pass: ac.pass }).then(function (r) {
-      if (r.ok) { ac.token = r.token; setAcct(ac); }
-      else if (r.err === 'nouser') return rpc({ t: 'register', user: ac.user, pass: ac.pass, av: myAvatar() }).then(function (r2) { if (r2.ok) { ac.token = r2.token; setAcct(ac); } });
+      if (r.ok) { ac.token = r.token; setAcct(ac); Soc.start(); }
+      else if (r.err === 'nouser') return rpc({ t: 'register', user: ac.user, pass: ac.pass, av: myAvatar() }).then(function (r2) { if (r2.ok) { ac.token = r2.token; setAcct(ac); Soc.start(); } });
     }).catch(function () {});
   }
 
@@ -918,6 +955,207 @@
     setTimeout(function () { onReact({ i: i, e: e }); }, 500 + Math.random() * 900);
   }
 
+
+  /* ================= v1.5: social, ranking, daily reward, quick match ================= */
+  var AR5 = {
+    googleBtn: 'سجّل بحساب جوجل', google: 'تعذّر الدخول بجوجل', 
+    playOnline: 'العب أونلاين', playOnlineSub: 'ماتش سريع مع لاعبين حقيقيين', playFriends: 'العب مع صحابك', playFriendsSub: 'اعمل غرفة وابعت الكود',
+    playBotsSub: 'من غير نت', friends: 'الأصدقاء', leaderboard: 'الترتيب', dailyTitle: 'هدية اليوم', claim: 'استلم', searching: 'بندوّر على لاعبين...',
+    searchingSub: 'لو ملقيناش حد هنكمّل بلاعبين كمبيوتر', matchedMsg: 'لقينا لاعبين! الماتش هيبدأ', guestRank: 'سجّل دخول عشان تدخل الترتيب',
+    myCode: 'كودك للأصدقاء', copy: 'انسخ', add: 'إضافة', addHint: 'اكتب اسم المستخدم أو كود الصديق', requests: 'طلبات الصداقة', noFriends: 'لسه مفيش أصدقاء. ضيف حد بالاسم أو الكود.',
+    invitesYou: 'بيدعوك للعب', accept: 'قبول', decline: 'رفض', inviteFriends: 'ادعُ صديق', invite: 'ادعُ', online: 'متصل', offline: 'غير متصل', remove: 'حذف', block: 'حظر', unblock: 'إلغاء الحظر',
+    stats: 'الإحصائيات', achievements: 'الإنجازات', wins: 'فوز', games: 'لعبة', rating: 'تصنيف', level: 'مستوى', streak: 'أيام متتالية', lbEmpty: 'لسه مفيش لاعبين في الترتيب. العب ماتش أونلاين!',
+    yourRank: 'ترتيبك', requestSent: 'اتبعت طلب الصداقة', friendAdded: 'بقيتوا أصدقاء', inviteSent: 'اتبعت الدعوة', copiedCode: 'اتنسخ الكود', signInFirst: 'سجّل دخول الأول',
+    f_nouser: 'مفيش لاعب بالاسم ده', f_self: 'دي حسابك', f_blocked: 'مش ممكن', f_already: 'أصدقاء بالفعل', f_limit: 'وصلت للحد الأقصى', f_rate: 'براحة شوية، حاول بعد دقيقة', f_notfriend: 'مش صديق', f_noroom: 'الغرفة مش متاحة', f_offline: 'الصديق أوف لاين', f_badtoken: 'سجّل دخول تاني', f_claimed: 'استلمت هدية النهارده',
+    tier_bronze: 'برونز', tier_silver: 'فضة', tier_gold: 'ذهب', tier_platinum: 'بلاتين', tier_diamond: 'دايموند', tier_master: 'ماستر',
+    ach_firstWin: 'أول فوز', ach_wins10: '١٠ انتصارات', ach_games25: '٢٥ ماتش', ach_streak3: '٣ أيام متتالية', ach_streak7: 'أسبوع متواصل', ach_friend1: 'أول صديق', ach_gold: 'وصلت للذهب',
+    gotXp: 'مكسب', ratingNow: 'التصنيف', unranked: 'ماتش ودّي (من غير تصنيف)', achUnlocked: 'إنجاز جديد'
+  };
+  var EN5 = {
+    googleBtn: 'Continue with Google', google: 'Google sign-in failed', 
+    playOnline: 'Play online', playOnlineSub: 'Quick match with real players', playFriends: 'Play with friends', playFriendsSub: 'Make a room, share the code',
+    playBotsSub: 'Works offline', friends: 'Friends', leaderboard: 'Ranking', dailyTitle: 'Daily gift', claim: 'Claim', searching: 'Finding players...',
+    searchingSub: 'If nobody joins we fill the table with bots', matchedMsg: 'Players found! Match starting', guestRank: 'Sign in to join the ranking',
+    myCode: 'Your friend code', copy: 'Copy', add: 'Add', addHint: 'Enter a username or a friend code', requests: 'Friend requests', noFriends: 'No friends yet. Add someone by name or code.',
+    invitesYou: 'invites you to play', accept: 'Accept', decline: 'Decline', inviteFriends: 'Invite a friend', invite: 'Invite', online: 'Online', offline: 'Offline', remove: 'Remove', block: 'Block', unblock: 'Unblock',
+    stats: 'Stats', achievements: 'Achievements', wins: 'Wins', games: 'Games', rating: 'Rating', level: 'Level', streak: 'Day streak', lbEmpty: 'Nobody is ranked yet. Play an online match!',
+    yourRank: 'Your rank', requestSent: 'Friend request sent', friendAdded: 'You are friends now', inviteSent: 'Invite sent', copiedCode: 'Code copied', signInFirst: 'Sign in first',
+    f_nouser: 'No player with that name', f_self: 'That is you', f_blocked: 'Not possible', f_already: 'Already friends', f_limit: 'Limit reached', f_rate: 'Slow down, try again in a minute', f_notfriend: 'Not a friend', f_noroom: 'Room not available', f_offline: 'Friend is offline', f_badtoken: 'Please sign in again', f_claimed: 'Already claimed today',
+    tier_bronze: 'Bronze', tier_silver: 'Silver', tier_gold: 'Gold', tier_platinum: 'Platinum', tier_diamond: 'Diamond', tier_master: 'Master',
+    ach_firstWin: 'First win', ach_wins10: '10 wins', ach_games25: '25 matches', ach_streak3: '3 day streak', ach_streak7: '7 day streak', ach_friend1: 'First friend', ach_gold: 'Reached Gold',
+    gotXp: 'Earned', ratingNow: 'Rating', unranked: 'Friendly match (unranked)', achUnlocked: 'Achievement unlocked'
+  };
+  Object.keys(AR5).forEach(function (k) { I.ar[k] = AR5[k]; }); Object.keys(EN5).forEach(function (k) { I.en[k] = EN5[k]; });
+  var TIER_ICON = { bronze: '🥉', silver: '🥈', gold: '🥇', platinum: '💠', diamond: '💎', master: '👑' };
+  var ACH_ICON = { firstWin: '🏆', wins10: '🔟', games25: '🎲', streak3: '🔥', streak7: '🌟', friend1: '🤝', gold: '🥇' };
+
+  var Soc = {
+    ws: null, tries: 0, timer: null, me: null, friends: [], inReq: [], outReq: [], blocked: [], stopped: true,
+    start: function () {
+      var ac = acct(); if (!ac || !ac.token || !serverUrl()) return;
+      if (this.ws && (this.ws.readyState === 0 || this.ws.readyState === 1)) return;
+      this.stopped = false; var self = this, ws;
+      try { ws = new WebSocket(serverUrl()); } catch (e) { return; }
+      this.ws = ws;
+      ws.onopen = function () { self.tries = 0; self.send({ t: 'hello' }); };
+      ws.onmessage = function (ev) { var m; try { m = JSON.parse(ev.data); } catch (e) { return; } self.onMsg(m); };
+      ws.onclose = function () { if (self.ws === ws) self.ws = null; if (!self.stopped) { self.tries++; clearTimeout(self.timer); self.timer = setTimeout(function () { self.start(); }, Math.min(3000 * self.tries, 60000)); } };
+      ws.onerror = function () {};
+    },
+    stop: function () { this.stopped = true; clearTimeout(this.timer); try { if (this.ws) this.ws.close(); } catch (e) {} this.ws = null; this.me = null; this.friends = []; this.inReq = []; renderHomeCard(); },
+    send: function (m) { var ac = acct(); if (!ac || !ac.token || !this.ws || this.ws.readyState !== 1) return false; m.token = ac.token; this.ws.send(JSON.stringify(m)); return true; },
+    onMsg: function (m) {
+      if (m.t === 'me') { this.me = m.p; this.friends = m.friends || []; this.inReq = m.inReq || []; this.outReq = m.outReq || []; this.blocked = m.blocked || []; renderHomeCard(); if (S.screen === 'friends') renderFriends(); if (S.screen === 'profile') renderStats(); return; }
+      if (m.t === 'presence') { for (var i = 0; i < this.friends.length; i++) if (this.friends[i].u === m.u) this.friends[i].on = m.on; if (S.screen === 'friends') renderFriends(); return; }
+      if (m.t === 'invite') { showInvite(m); return; }
+      if (m.t === 'ach') { SFX.win(); toast('🏅 ' + t('achUnlocked') + ': ' + t('ach_' + m.id) + ' +' + m.xp + ' XP'); return; }
+      if (m.t === 'gameres') { S.lastRes = m; renderProgress(); return; }
+      if (m.t === 'faddres') { if (m.ok) toast(t('requestSent')); else toast(t('f_' + m.err) || m.err); return; }
+      if (m.t === 'faccres') { if (m.ok) { toast(t('friendAdded')); SFX.home(); } return; }
+      if (m.t === 'inviteres') { toast(m.ok ? t('inviteSent') : (t('f_' + m.err) || m.err)); return; }
+      if (m.t === 'dailyres') { if (m.ok) { SFX.win(); floatGift(); toast('🎁 +' + m.gain + ' XP · 🔥 ' + m.streak); } else toast(t('f_' + m.err) || m.err); return; }
+      if (m.t === 'lbres') { renderLb(m); return; }
+    }
+  };
+
+  function renderHomeCard() {
+    var p = Soc.me, ac = acct();
+    var rb = $('rankbadge'), xb = $('xpbar'), db = $('b-daily');
+    if (!rb) return;
+    if (!ac || !p) { rb.classList.add('hidden'); xb.classList.add('hidden'); db.classList.add('hidden'); $('acctsub').textContent = ac ? t('tapProfile') : t('guestSub'); updateBadge(); return; }
+    rb.classList.remove('hidden'); xb.classList.remove('hidden');
+    rb.innerHTML = '<span class="ri">' + TIER_ICON[p.tier] + '</span><b>' + p.rating + '</b>';
+    rb.className = 'rank t-' + p.tier;
+    var span = Math.max(1, p.lvlTo - p.lvlFrom), pct = Math.max(0, Math.min(100, (p.xp - p.lvlFrom) / span * 100));
+    $('xpfill').style.width = pct + '%';
+    $('acctsub').textContent = t('level') + ' ' + p.level + ' · ' + t('tier_' + p.tier);
+    db.classList.toggle('hidden', !p.dailyReady);
+    $('dailySub').textContent = '🔥 ' + (p.streak || 0) + ' ' + t('streak');
+    updateBadge();
+  }
+  function updateBadge() { var b = $('frbadge'); if (!b) return; var n = Soc.inReq.length; b.textContent = n; b.classList.toggle('hidden', !n); }
+  function floatGift() { var e = document.createElement('div'); e.className = 'floaty'; e.textContent = '🎁'; e.style.top = '30%'; $('app').appendChild(e); setTimeout(function () { e.remove(); }, 1900); }
+  function showInvite(m) {
+    var pop = $('invpop'); S.inv = m; var n = avNode(null, m.from, 'av', m.av || ''); n.id = 'inv-av'; $('inv-av').replaceWith(n);
+    $('inv-name').textContent = m.from; pop.classList.remove('hidden'); SFX.home(); buzz(40);
+    clearTimeout(S.invT); S.invT = setTimeout(function () { pop.classList.add('hidden'); }, 25000);
+  }
+  function friendRow(f, mode) {
+    var d = document.createElement('div'); d.className = 'prow fr';
+    var a = avNode(null, f.u, 'av', f.av || ''); d.appendChild(a);
+    var nm = document.createElement('div'); nm.className = 'nm'; nm.innerHTML = '<b></b><small></small>'; nm.children[0].textContent = f.u;
+    nm.children[1].textContent = TIER_ICON[f.tier] + ' ' + f.rating + ' · ' + t('level') + ' ' + f.level; d.appendChild(nm);
+    if (mode === 'friend') {
+      var dot = document.createElement('i'); dot.className = 'dot' + (f.on ? ' on' : ''); dot.title = f.on ? t('online') : t('offline'); d.appendChild(dot);
+      if (S.invCode && f.on) { var b = document.createElement('button'); b.className = 'btn small primary'; b.textContent = t('invite'); b.onclick = function () { Soc.send({ t: 'invite', u: f.u, code: S.invCode }); b.disabled = true; setTimeout(function () { b.disabled = false; }, 4000); }; d.appendChild(b); }
+      var mb = document.createElement('button'); mb.className = 'kick'; mb.textContent = '⋯'; mb.onclick = function () { friendMenu(f); }; d.appendChild(mb);
+    } else {
+      var y = document.createElement('button'); y.className = 'btn small primary'; y.textContent = t('accept'); y.onclick = function () { Soc.send({ t: 'facc', u: f.u }); }; d.appendChild(y);
+      var n2 = document.createElement('button'); n2.className = 'kick'; n2.textContent = '✕'; n2.onclick = function () { Soc.send({ t: 'fdec', u: f.u }); }; d.appendChild(n2);
+    }
+    return d;
+  }
+  function friendMenu(f) {
+    var c = prompt(f.u + '\n1 = ' + t('remove') + '\n2 = ' + t('block'), '');
+    if (c === '1') Soc.send({ t: 'frem', u: f.u }); else if (c === '2') Soc.send({ t: 'fblock', u: f.u });
+  }
+  function renderFriends() {
+    $('fr-mycode').textContent = (Soc.me && Soc.me.code) || '------';
+    var r = $('fr-reqs'); r.innerHTML = ''; Soc.inReq.forEach(function (f) { r.appendChild(friendRow(f, 'req')); });
+    $('fr-reqcard').classList.toggle('hidden', !Soc.inReq.length);
+    var l = $('fr-list'); l.innerHTML = '';
+    var fs = Soc.friends.slice().sort(function (a, b) { return (b.on ? 1 : 0) - (a.on ? 1 : 0) || a.u.localeCompare(b.u); });
+    fs.forEach(function (f) { l.appendChild(friendRow(f, 'friend')); });
+    $('fr-empty').classList.toggle('hidden', !!fs.length);
+    $('fr-title').textContent = t('friends') + ' (' + fs.filter(function (f) { return f.on; }).length + '/' + fs.length + ' ' + t('online') + ')';
+  }
+  function openFriends(invCode) {
+    if (!acct()) { toast(t('signInFirst')); show('profile'); return; }
+    S.invCode = invCode || null; S.friendsBack = invCode ? 'lobby' : 'home';
+    Soc.start(); Soc.send({ t: 'me' }); show('friends'); renderFriends();
+  }
+  function renderLb(m) {
+    var l = $('lb-list'); l.innerHTML = '';
+    (m.rows || []).forEach(function (r) {
+      var d = document.createElement('div'); d.className = 'prow lbrow' + (r.n <= 3 ? ' top' + r.n : '');
+      var rk = document.createElement('div'); rk.className = 'rk'; rk.textContent = r.n <= 3 ? ['🥇', '🥈', '🥉'][r.n - 1] : r.n; d.appendChild(rk);
+      d.appendChild(avNode(null, r.u, 'av', r.av || ''));
+      var nm = document.createElement('div'); nm.className = 'nm'; nm.innerHTML = '<b></b><small></small>'; nm.children[0].textContent = r.u; nm.children[1].textContent = TIER_ICON[r.tier] + ' ' + t('tier_' + r.tier) + ' · ' + r.wins + ' ' + t('wins'); d.appendChild(nm);
+      var sc = document.createElement('b'); sc.className = 'score'; sc.textContent = r.rating; d.appendChild(sc);
+      l.appendChild(d);
+    });
+    $('lb-empty').classList.toggle('hidden', !!(m.rows && m.rows.length));
+    $('lb-me').textContent = m.me ? t('yourRank') + ': #' + m.me : (acct() ? '' : t('guestRank'));
+  }
+  function openLb() {
+    show('lb'); renderLb({ rows: [] });
+    var go = function () { rpc2({ t: 'lb' }, 'lbres').then(renderLb).catch(function () { toast(t('connFail')); }); };
+    go();
+  }
+  // one-shot request on its own socket (works for guests too)
+  function rpc2(msg, resType) {
+    return new Promise(function (resolve, reject) {
+      var url = serverUrl(); if (!url) return reject(new Error('noServer'));
+      var ac = acct(); if (ac && ac.token) msg.token = ac.token;
+      var done = false, ws; try { ws = new WebSocket(url); } catch (e) { return reject(e); }
+      var to = setTimeout(function () { if (!done) { done = true; try { ws.close(); } catch (e) {} reject(new Error('timeout')); } }, 40000);
+      ws.onopen = function () { ws.send(JSON.stringify(msg)); };
+      ws.onmessage = function (ev) { var m; try { m = JSON.parse(ev.data); } catch (e) { return; } if (m.t === resType && !done) { done = true; clearTimeout(to); try { ws.close(); } catch (e) {} resolve(m); } };
+      ws.onerror = function () { if (!done) { done = true; clearTimeout(to); reject(new Error('conn')); } };
+    });
+  }
+  function renderStats() {
+    var p = Soc.me, c = $('p-stats'); if (!c) return;
+    c.classList.toggle('hidden', !p || !acct()); if (!p) return;
+    var g = $('p-statgrid'); g.innerHTML = '';
+    [[TIER_ICON[p.tier] + ' ' + p.rating, t('rating')], [p.level, t('level')], [p.wins, t('wins')], [p.games, t('games')], ['🔥 ' + p.streak, t('streak')]].forEach(function (x) {
+      var d = document.createElement('div'); d.className = 'stat'; d.innerHTML = '<b></b><small></small>'; d.children[0].textContent = x[0]; d.children[1].textContent = x[1]; g.appendChild(d);
+    });
+    var a = $('p-achs'); a.innerHTML = '';
+    Object.keys(ACH_ICON).forEach(function (id) {
+      var d = document.createElement('div'); d.className = 'ach' + (p.ach && p.ach[id] ? ' got' : ''); d.innerHTML = '<span></span><small></small>'; d.children[0].textContent = ACH_ICON[id]; d.children[1].textContent = t('ach_' + id); a.appendChild(d);
+    });
+  }
+  function renderProgress() {
+    var el = $('r-prog'), r = S.lastRes; if (!el || !r) return;
+    var me = Soc.me, txt = '+' + (r.won ? 35 : 10) + ' XP';
+    txt += r.ranked ? ' · ' + t('ratingNow') + ' ' + r.rating : ' · ' + t('unranked');
+    el.textContent = txt; el.classList.remove('hidden');
+  }
+  function queueUi(on, matched) {
+    var q = $('qm'); q.classList.toggle('hidden', !on);
+    if (on) { $('qm-sub').textContent = matched ? t('matchedMsg') : (acct() ? t('searchingSub') : t('searchingSub') + '\n' + t('guestRank')); $('qm-title').textContent = matched ? '✅' : t('searching'); }
+  }
+  function initSocial() {
+    $('b-online').onclick = function () { queueUi(true); S.lastRes = null; startOnline({ t: 'qm' }); };
+    $('b-qm-cancel').onclick = function () { queueUi(false); sendNet({ t: 'qcancel' }); if (S.net) S.net.close(); S.net = null; banner(''); };
+    $('b-fp').onclick = function () { $('fpsheet').classList.remove('hidden'); };
+    $('b-fp-close').onclick = function () { $('fpsheet').classList.add('hidden'); };
+    $('b-friends').onclick = function () { openFriends(null); };
+    $('b-lb').onclick = openLb;
+    $('b-fr-back').onclick = function () { S.invCode = null; show(S.friendsBack || 'home'); };
+    $('b-lb-back').onclick = function () { show('home'); };
+    $('b-daily').onclick = function () { Soc.send({ t: 'daily' }); };
+    $('b-fr-add').onclick = function () { var v = ($('fr-add').value || '').trim(); if (!v) return; if (!Soc.send({ t: 'fadd', to: v })) toast(t('connFail')); else $('fr-add').value = ''; };
+    $('b-fr-copy').onclick = function () { var c = Soc.me && Soc.me.code; if (!c) return; var msg = c; if (navigator.clipboard) navigator.clipboard.writeText(msg); toast(t('copiedCode')); };
+    $('b-invite').onclick = function () { openFriends(S.view && S.view.code); };
+    $('b-inv-yes').onclick = function () {
+      $('invpop').classList.add('hidden'); var m = S.inv; if (!m) return;
+      if (S.screen === 'lobby' || S.screen === 'game') { if (!confirm(t('leaveQ'))) return; try { sendNet({ t: 'leave' }); } catch (e) {} goHome(); }
+      $('fpsheet').classList.add('hidden'); S.lastRes = null; startOnline({ t: 'join', code: m.code });
+    };
+    $('b-inv-no').onclick = function () { $('invpop').classList.add('hidden'); };
+    // invite links: ?room=CODE opens the game straight into that room
+    try {
+      var q = new URLSearchParams(location.search), rc = (q.get('room') || '').toUpperCase();
+      if (/^[A-Z0-9]{4}$/.test(rc)) setTimeout(function () { if (S.screen === 'home') startOnline({ t: 'join', code: rc }); }, 400);
+    } catch (e) {}
+    renderHomeCard();
+    if (acct()) { Soc.start(); }
+    // keep presence fresh when the app returns to the foreground
+    document.addEventListener('visibilitychange', function () { if (!document.hidden && acct()) { Soc.start(); Soc.send({ t: 'me' }); } });
+  }
+
   function init() {
     applySettings();
     // compat: old WebViews without aspect-ratio / 3D get a JS-sized board and the flat look
@@ -963,8 +1201,9 @@
     $('b-upload').onclick = function () { $('p-file').click(); };
     $('p-file').onchange = function () { var f = this.files && this.files[0]; this.value = ''; if (!f) return; resizeImage(f, function (d) { if (!d) return toast(t('badavatar')); setAvatar(d); }); };
     $('b-login').onclick = function () { doAuth('login'); };
+    initGoogle(); $('server').addEventListener('change', initGoogle);
     $('b-register').onclick = function () { doAuth('register'); };
-    $('b-logout').onclick = function () { setAcct(null); $('name').value = get('name', ''); renderAcct(); renderProfile(); };
+    $('b-logout').onclick = function () { Soc.stop(); setAcct(null); $('name').value = get('name', ''); renderAcct(); renderProfile(); };
     $('b-chat-close').onclick = closeChat;
     $('b-csend').onclick = function () { var v = $('cin').value.trim(); if (!v) return; sendNet({ t: 'chat', text: v }); $('cin').value = ''; };
     $('cin').onkeydown = function (e) { if (e.key === 'Enter') $('b-csend').onclick(); };
@@ -972,11 +1211,11 @@
     $('ms-mute').onclick = function () { var m = muted(), n = sheetMsg.name, k = m.indexOf(n); if (k >= 0) m.splice(k, 1); else m.push(n); set('muted', JSON.stringify(m)); $('msheet').classList.add('hidden'); toast(t(k >= 0 ? 'unmuteDone' : 'muteDone')); renderChat(); };
     $('ms-report').onclick = function () { sendNet({ t: 'report', i: sheetMsg.i }); $('msheet').classList.add('hidden'); };
     drawHero();
-    $('b-create').onclick = function () { startOnline({ t: 'create' }); };
+    $('b-create').onclick = function () { $('fpsheet').classList.add('hidden'); startOnline({ t: 'create' }); };
     $('b-join').onclick = function () {
       var c = ($('code').value || '').trim().toUpperCase();
       if (c.length !== 4) return toast(t('enterCode'));
-      startOnline({ t: 'join', code: c });
+      $('fpsheet').classList.add('hidden'); startOnline({ t: 'join', code: c });
     };
     $('b-local').onclick = function () { show('bots'); };
     $('b-bots-back').onclick = function () { show('home'); };
@@ -985,7 +1224,7 @@
     $('b-addbot').onclick = function () { sendNet({ t: 'addBot' }); };
     $('b-start').onclick = function () { sendNet({ t: 'start' }); };
     $('b-share').onclick = function () {
-      var c = S.view && S.view.code, msg = t('shareMsg') + c;
+      var c = S.view && S.view.code, msg = t('shareMsg') + c; try { var base = serverUrl().replace(/^ws/i, 'http'); if (/^https?:/.test(base)) msg += '\n' + base + '/?room=' + c; } catch (e) {}
       if (navigator.share) navigator.share({ text: msg }).catch(function () {});
       else if (navigator.clipboard) { navigator.clipboard.writeText(msg); toast(t('copied')); }
     };
@@ -1011,15 +1250,20 @@
       var skew = Date.now() - s.now, rem = s.turnEnds + skew - Date.now(), tot = 45000;
       bar.style.width = Math.max(0, Math.min(100, rem / tot * 100)) + '%';
     }, 250);
+    initSocial();
     // android back button
     window.onAndroidBack = function () {
       if (!$('msheet').classList.contains('hidden')) { $('msheet').classList.add('hidden'); return true; }
       if (chatOpen()) { closeChat(); return true; }
+      if (!$('fpsheet').classList.contains('hidden')) { $('fpsheet').classList.add('hidden'); return true; }
+      if (!$('qm').classList.contains('hidden')) { $('b-qm-cancel').onclick(); return true; }
+      if (S.screen === 'friends') { $('b-fr-back').onclick(); return true; }
+      if (S.screen === 'lb') { show('home'); return true; }
       if (S.screen === 'home') return false;
       if (S.screen === 'bots' || S.screen === 'profile' || S.screen === 'settings') { show('home'); renderAcct(); return true; }
       leave(); return true;
     };
   }
-  window.__ludo = S; S.onState = onState;
+  window.__ludo = S; S.onState = onState; S.Soc = Soc;
   init();
 })();

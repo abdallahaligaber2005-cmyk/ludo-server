@@ -342,11 +342,13 @@ function leaderboard(kind) {
 
 /* matchmaking queue: one pool, entries carry a mode.
    modes: '1v1' (2 players), '2v2' (4 players, teams 0+2 vs 1+3), 'ffa4' (4-player free-for-all). */
-const QMODES = { '1v1': { n: 2, teams: false }, '2v2': { n: 4, teams: true }, 'ffa4': { n: 4, teams: false } };
+const QMODES = { '1v1': { n: 2, teams: false }, '2v2': { n: 4, teams: true }, 'ffa4': { n: 4, teams: false }, 'any': { n: 4, teams: false } };
+const QSTART_MS = (+process.env.QSTART_SEC ? +process.env.QSTART_SEC : 20) * 1000; // a mode that cannot fill starts with the humans present after this wait
+const GRACE_MS = (+process.env.GRACE_SEC ? +process.env.GRACE_SEC : 30) * 1000; // a disconnected human's turns are held this long before auto-play covers them
 const queue = []; // {conn, k, name, ts, ip, av, mode}
 function qRemove(conn) { const i = queue.findIndex(q => q.conn === conn); if (i >= 0) queue.splice(i, 1); }
 function newRoom(opts) {
-  const r = new Room(newCode(), { turnMs: TURN_MS, botMs: BOT_MS, noBots: true, onChange: (x) => { reportMatch(x); rankMatch(x); } });
+  const r = new Room(newCode(), { turnMs: TURN_MS, botMs: BOT_MS, graceMs: GRACE_MS, noBots: true, onChange: (x) => { reportMatch(x); rankMatch(x); } });
   r.onReportLog = onReportLog; rooms.set(r.code, r); Object.assign(r, opts || {}); return r;
 }
 function seat(r, q) {
@@ -356,7 +358,7 @@ function seat(r, q) {
 }
 function blockedPair(A, B) { return !!(A.k && B.k && (accounts[A.k].blocked.includes(B.k) || accounts[B.k].blocked.includes(A.k))); }
 function startMatch(group, mode, ranked) {
-  const def = QMODES[mode];
+  const def = QMODES[mode] || QMODES['ffa4'];
   // shuffle seats so team composition (players 0+2 vs 1+3) is random
   const seats = group.slice();
   for (let i = seats.length - 1; i > 0; i--) { const j = crypto.randomInt(i + 1); const t = seats[i]; seats[i] = seats[j]; seats[j] = t; }
@@ -406,9 +408,25 @@ function qTick() {
     }
   }
   // no bot fill: queues wait for real players only, a match starts when the mode fills up
+  // countdown start: a mode that cannot fill starts anyway with the humans present (2-4), so friends never wait forever
+  for (const mode of ['2v2', 'ffa4', 'any']) {
+    const cand = queue.filter(q => q.mode === mode).sort((a, b) => a.ts - b.ts);
+    if (cand.length < 2 || now - cand[0].ts < QSTART_MS) continue;
+    const group = [];
+    for (const q of cand) {
+      if (group.length >= 4) break;
+      if (q.k && group.some(g => g.k === q.k)) continue;
+      if (group.some(g => blockedPair(g, q))) continue;
+      group.push(q);
+    }
+    if (group.length < 2) continue;
+    const ranked = group.every(g => g.k) && group.every((g, gi) => group.every((h, hi) => hi <= gi || g.ip !== h.ip));
+    group.forEach(g => queue.splice(queue.indexOf(g), 1));
+    startMatch(group, 'ffa4', ranked); // partial groups always play free-for-all (teams need exactly 4)
+  }
 }
 setInterval(qTick, 1000);
-setInterval(() => { if (!queue.length) return; queue.forEach(q => { const n = queue.filter(x => x.mode === q.mode).length; try { q.conn.send({ t: 'qstat', n, waited: Math.round((Date.now() - q.ts) / 1000) }); } catch (e) {} }); }, 3000);
+setInterval(() => { if (!queue.length) return; queue.forEach(q => { const same = queue.filter(x => x.mode === q.mode).sort((a, b) => a.ts - b.ts); const n = same.length; const startsIn = (q.mode !== '1v1' && n >= 2) ? Math.max(0, Math.ceil((QSTART_MS - (Date.now() - same[0].ts)) / 1000)) : null; try { q.conn.send({ t: 'qstat', n, waited: Math.round((Date.now() - q.ts) / 1000), names: same.slice(0, 4).map(x => x.name), startsIn }); } catch (e) {} }); }, 3000);
 
 if (process.env.LUDO_TEST) global.__t = { rankMatch, accounts, rankPair };
 const SOC = new Set(['prof', 'hello', 'me', 'fadd', 'facc', 'fdec', 'frem', 'fblock', 'funblock', 'invite', 'daily', 'qm', 'qcancel', 'lb']);

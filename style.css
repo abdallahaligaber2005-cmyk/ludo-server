@@ -64,7 +64,7 @@ input:focus{border-color:var(--accent)}
 .chip.off{opacity:.55}
 .chip.you:after{content:"";position:absolute;top:5px;inset-inline-end:6px;width:7px;height:7px;border-radius:50%;background:var(--cc)}
 .timer{height:5px;background:var(--line);border-radius:5px;overflow:hidden}
-#timerbar{height:100%;width:0;background:linear-gradient(90deg,var(--accent2),var(--accent));transition:width .25s linear}
+#timerbar{height:100%;width:100%;transform:scaleX(0);transform-origin:0 50%;background:linear-gradient(90deg,var(--accent2),var(--accent));transition:transform .25s linear;will-change:transform}
 .dock{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-top:auto;padding-bottom:calc(env(safe-area-inset-bottom,0px) + 4px)}
 .status{flex:1;font-size:16px;font-weight:700;line-height:1.4}
 .status small{display:block;color:var(--muted);font-weight:600;font-size:13px}
@@ -730,3 +730,21 @@ body,body.light{background:
 input.vol{accent-color:#f7a91c}
 .conn{color:#cfc6f5}
 .cmsgs .bub{background:#efe9ff;color:var(--ink)}
+
+/* ---- perf pass: cheap compositing on phones and low-end devices ---- */
+[dir=rtl] #timerbar{transform-origin:100% 50%}
+@media (pointer:coarse),(max-width:820px){
+  .toast,.modal,.card,.dock,.drawer{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+  .modal{background:rgba(5,7,20,.84)}
+  .card{background:var(--glass)}
+  .hero:before{filter:none!important;animation:none!important;opacity:.45}
+  .heroboard{filter:none!important}
+  .logo{filter:none!important}
+  .tok .pawn{filter:none!important}
+  .tok.mv .pawn{filter:none!important}
+  .dock{box-shadow:0 4px 14px rgba(0,0,0,.28)}
+  .drawer{box-shadow:0 -8px 24px rgba(0,0,0,.42)}
+  #timerbar{box-shadow:none}
+  #bw{contain:layout paint}
+  .plane{will-change:auto}
+          }

@@ -59,6 +59,8 @@
   function Room(code, opts) {
     opts = opts || {};
     this.code = code;
+    this.mode = opts.mode === 'teams' ? 'teams' : 'classic';
+    this.matchMode = opts.matchMode || null;   // '1v1' | '2v2' | 'ffa4' | null (private/custom)
     this.turnMs = opts.turnMs || 45000;
     this.graceMs = opts.graceMs || 8000;
     this.botMs = opts.botMs || 900;
@@ -250,7 +252,7 @@
 
   Room.prototype.start = function () {
     // humans first keep their order; game players = lobby players in order
-    this.game = E.newGame(this.players.length);
+    this.game = E.newGame(this.players.length, { teams: this.mode === 'teams' });
     this.phase = 'playing';
     this.matchId = this.code + '-' + Date.now().toString(36) + '-' + rid(6); this.reported = false;
   };
@@ -266,7 +268,7 @@
   Room.prototype.view = function (idx) {
     var g = this.game, self = this;
     var out = {
-      code: this.code, ranked: !!this.ranked, phase: this.phase, you: idx, host: this.hostIdx(),
+      code: this.code, ranked: !!this.ranked, mode: this.mode, matchMode: this.matchMode, phase: this.phase, you: idx, host: this.hostIdx(),
       players: this.players.map(function (p, i) {
         return { name: p.name, bot: !!p.bot, online: !!p.bot || !!p.conn, color: g ? g.colors[i] : null, av: p.avId || null, acct: !!p.acct, v: !!p.voice };
       }),
@@ -274,7 +276,7 @@
     };
     if (g) {
       out.game = {
-        colors: g.colors, pos: g.pos, turn: g.turn, dice: g.dice, phase: g.phase,
+        colors: g.colors, pos: g.pos, turn: g.turn, dice: g.dice, phase: g.phase, teams: !!g.teams,
         winners: g.winners, seq: g.seq, last: g.last,
         legal: (g.turn === idx) ? E.legalMoves(g) : []
       };

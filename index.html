@@ -13,7 +13,7 @@
 </head>
 <body>
 <div id="boot" class="boot">
-  <div class="logo big">LUDO</div>
+  <div class="bootdice"><i></i><i></i><i></i></div><div class="logo big">LUDO</div>
   <div class="bootbox">
     <div id="boot-msg" class="bootmsg"></div>
     <div class="bootbar"><i id="boot-bar"></i></div>
@@ -30,11 +30,12 @@
   <div id="toast" class="toast hidden"></div>
 
   <!-- HOME -->
-  <section id="s-home" class="screen">
+  <section id="s-home" class="screen"><div class="bgfx" aria-hidden="true"><i class="" style="left:3%;width:22px;height:22px;animation-duration:16s;animation-delay:-0s;--c:#d94b3f"></i><i class="p" style="left:12%;width:32px;height:32px;animation-duration:20s;animation-delay:-3s;--c:#3f9d55"></i><i class="" style="left:21%;width:42px;height:42px;animation-duration:24s;animation-delay:-6s;--c:#f0a63a"></i><i class="p" style="left:30%;width:22px;height:22px;animation-duration:28s;animation-delay:-9s;--c:#3f77d9"></i><i class="" style="left:39%;width:32px;height:32px;animation-duration:32s;animation-delay:-12s;--c:#d94b3f"></i><i class="p" style="left:48%;width:42px;height:42px;animation-duration:16s;animation-delay:-15s;--c:#3f9d55"></i><i class="" style="left:57%;width:22px;height:22px;animation-duration:20s;animation-delay:-18s;--c:#f0a63a"></i><i class="p" style="left:66%;width:32px;height:32px;animation-duration:24s;animation-delay:-21s;--c:#3f77d9"></i><i class="" style="left:75%;width:42px;height:42px;animation-duration:28s;animation-delay:-24s;--c:#d94b3f"></i><i class="p" style="left:84%;width:22px;height:22px;animation-duration:32s;animation-delay:-27s;--c:#3f9d55"></i><i class="" style="left:93%;width:32px;height:32px;animation-duration:16s;animation-delay:-30s;--c:#f0a63a"></i></div>
     <header class="top"><div class="logo">LUDO</div><div class="tools" id="tools-home"></div></header>
     <button class="acctbar prof" id="acctbar"><span id="acctav" class="av"></span><span class="at"><b id="acctname"></b><small id="acctsub"></small><span class="xpbar hidden" id="xpbar"><i id="xpfill"></i></span></span><span class="rank hidden" id="rankbadge"></span><span class="chev">›</span></button>
     <button class="daily hidden" id="b-daily"><span class="gift">🎁</span><span class="dt"><b data-i="dailyTitle"></b><small id="dailySub"></small></span><span class="claim" data-i="claim"></span></button>
     <div class="hero small" style="display:none"><svg viewBox="0 0 120 120" class="heroboard" id="hero"></svg></div>
+    <div class="homehero"><div class="herowrap"><svg class="mascot" viewBox="0 0 200 220" aria-hidden="true"><defs><radialGradient id="mf" cx=".4" cy=".3" r=".9"><stop offset="0" stop-color="#ffa14a"/><stop offset="1" stop-color="#e0661c"/></radialGradient><linearGradient id="mw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fffaf0"/><stop offset="1" stop-color="#f1e0bf"/></linearGradient><filter id="msh"><feDropShadow dx="0" dy="6" stdDeviation="4" flood-color="#1a0d05" flood-opacity=".5"/></filter></defs><ellipse cx="100" cy="208" rx="62" ry="9" fill="#0d1d15" opacity=".4"/><g class="m-body" filter="url(#msh)"> <path d="M150 168c28-6 42-26 36-50-10 12-22 16-34 14z" fill="url(#mf)" stroke="#3a2412" stroke-width="4" stroke-linejoin="round"/> <path d="M180 126c4 10 2 20-6 28-6-6-6-16 6-28z" fill="#fffaf0" stroke="#3a2412" stroke-width="3"/> <path d="M56 120c-4 40 10 70 44 70s48-30 44-70z" fill="url(#mf)" stroke="#3a2412" stroke-width="4" stroke-linejoin="round"/> <path d="M76 134c0 30 8 50 24 50s24-20 24-50z" fill="url(#mw)" stroke="#3a2412" stroke-width="3"/> <path d="M62 150c-16 8-22 22-14 30 8 6 20-2 24-14z" fill="url(#mf)" stroke="#3a2412" stroke-width="4" stroke-linejoin="round"/> <g class="m-arm"><path d="M138 142c18-6 30-24 24-40-8 2-12 8-14 14-6 6-12 12-14 16z" fill="url(#mf)" stroke="#3a2412" stroke-width="4" stroke-linejoin="round"/></g> <g class="m-head">  <path d="M44 74 52 24 86 50z" fill="url(#mf)" stroke="#3a2412" stroke-width="4" stroke-linejoin="round"/><path d="M54 66 58 38 76 52z" fill="#3a2412" opacity=".75"/>  <path d="M156 74 148 24 114 50z" fill="url(#mf)" stroke="#3a2412" stroke-width="4" stroke-linejoin="round"/><path d="M146 66 142 38 124 52z" fill="#3a2412" opacity=".75"/>  <path d="M34 92c0-30 28-48 66-48s66 18 66 48c0 28-26 44-66 44S34 120 34 92z" fill="url(#mf)" stroke="#3a2412" stroke-width="4"/>  <path d="M100 136c-20 0-38-8-48-22 14-2 30 8 48 8s34-10 48-8c-10 14-28 22-48 22z" fill="url(#mw)" stroke="#3a2412" stroke-width="3"/>  <g class="m-eyes"><ellipse cx="76" cy="96" rx="9" ry="11" fill="#fff" stroke="#3a2412" stroke-width="3"/><ellipse cx="124" cy="96" rx="9" ry="11" fill="#fff" stroke="#3a2412" stroke-width="3"/><circle cx="78" cy="98" r="5" fill="#2b1a0e"/><circle cx="122" cy="98" r="5" fill="#2b1a0e"/><circle cx="80" cy="95" r="1.8" fill="#fff"/><circle cx="124" cy="95" r="1.8" fill="#fff"/></g>  <path d="M92 114c4 4 12 4 16 0 0 5-4 8-8 8s-8-3-8-8z" fill="#2b1a0e"/>  <path d="M86 126c6 6 22 6 28 0" fill="none" stroke="#3a2412" stroke-width="3" stroke-linecap="round"/>  <ellipse cx="62" cy="112" rx="7" ry="4" fill="#ff6b5b" opacity=".45"/><ellipse cx="138" cy="112" rx="7" ry="4" fill="#ff6b5b" opacity=".45"/> </g> <g transform="translate(150 118) rotate(10)"><rect x="-16" y="-16" width="32" height="32" rx="7" fill="#fffaf0" stroke="#3a2412" stroke-width="3.5"/><g fill="#2b1a0e"><circle cx="-7" cy="-7" r="3"/><circle cx="7" cy="-7" r="3"/><circle cx="0" cy="0" r="3"/><circle cx="-7" cy="7" r="3"/><circle cx="7" cy="7" r="3"/></g></g></g></svg></div></div>
     <div class="tiles">
       <button class="tile primary" id="b-online"><span class="ti">🌍</span><span class="tt"><b data-i="playOnline"></b><small data-i="onlineSub"></small></span></button>
       <button class="tile" id="b-local"><span class="ti">🤖</span><span class="tt"><b data-i="playBots"></b><small data-i="playBotsSub"></small></span></button>
@@ -53,7 +54,7 @@
 
   <!-- AUTH -->
   <section id="s-auth" class="screen hidden">
-    <div class="authtop"><div class="logo big">LUDO</div><div class="hint center" data-i="authTag"></div></div>
+    <div class="authtop"><div class="herowrap sm"><svg class="mascot" viewBox="0 0 200 220" aria-hidden="true"><defs><radialGradient id="mf2" cx=".4" cy=".3" r=".9"><stop offset="0" stop-color="#ffa14a"/><stop offset="1" stop-color="#e0661c"/></radialGradient><linearGradient id="mw2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fffaf0"/><stop offset="1" stop-color="#f1e0bf"/></linearGradient><filter id="msh2"><feDropShadow dx="0" dy="6" stdDeviation="4" flood-color="#1a0d05" flood-opacity=".5"/></filter></defs><ellipse cx="100" cy="208" rx="62" ry="9" fill="#0d1d15" opacity=".4"/><g class="m-body" filter="url(#msh2)"> <path d="M150 168c28-6 42-26 36-50-10 12-22 16-34 14z" fill="url(#mf2)" stroke="#3a2412" stroke-width="4" stroke-linejoin="round"/> <path d="M180 126c4 10 2 20-6 28-6-6-6-16 6-28z" fill="#fffaf0" stroke="#3a2412" stroke-width="3"/> <path d="M56 120c-4 40 10 70 44 70s48-30 44-70z" fill="url(#mf2)" stroke="#3a2412" stroke-width="4" stroke-linejoin="round"/> <path d="M76 134c0 30 8 50 24 50s24-20 24-50z" fill="url(#mw2)" stroke="#3a2412" stroke-width="3"/> <path d="M62 150c-16 8-22 22-14 30 8 6 20-2 24-14z" fill="url(#mf2)" stroke="#3a2412" stroke-width="4" stroke-linejoin="round"/> <g class="m-arm"><path d="M138 142c18-6 30-24 24-40-8 2-12 8-14 14-6 6-12 12-14 16z" fill="url(#mf2)" stroke="#3a2412" stroke-width="4" stroke-linejoin="round"/></g> <g class="m-head">  <path d="M44 74 52 24 86 50z" fill="url(#mf2)" stroke="#3a2412" stroke-width="4" stroke-linejoin="round"/><path d="M54 66 58 38 76 52z" fill="#3a2412" opacity=".75"/>  <path d="M156 74 148 24 114 50z" fill="url(#mf2)" stroke="#3a2412" stroke-width="4" stroke-linejoin="round"/><path d="M146 66 142 38 124 52z" fill="#3a2412" opacity=".75"/>  <path d="M34 92c0-30 28-48 66-48s66 18 66 48c0 28-26 44-66 44S34 120 34 92z" fill="url(#mf2)" stroke="#3a2412" stroke-width="4"/>  <path d="M100 136c-20 0-38-8-48-22 14-2 30 8 48 8s34-10 48-8c-10 14-28 22-48 22z" fill="url(#mw2)" stroke="#3a2412" stroke-width="3"/>  <g class="m-eyes"><ellipse cx="76" cy="96" rx="9" ry="11" fill="#fff" stroke="#3a2412" stroke-width="3"/><ellipse cx="124" cy="96" rx="9" ry="11" fill="#fff" stroke="#3a2412" stroke-width="3"/><circle cx="78" cy="98" r="5" fill="#2b1a0e"/><circle cx="122" cy="98" r="5" fill="#2b1a0e"/><circle cx="80" cy="95" r="1.8" fill="#fff"/><circle cx="124" cy="95" r="1.8" fill="#fff"/></g>  <path d="M92 114c4 4 12 4 16 0 0 5-4 8-8 8s-8-3-8-8z" fill="#2b1a0e"/>  <path d="M86 126c6 6 22 6 28 0" fill="none" stroke="#3a2412" stroke-width="3" stroke-linecap="round"/>  <ellipse cx="62" cy="112" rx="7" ry="4" fill="#ff6b5b" opacity=".45"/><ellipse cx="138" cy="112" rx="7" ry="4" fill="#ff6b5b" opacity=".45"/> </g> <g transform="translate(150 118) rotate(10)"><rect x="-16" y="-16" width="32" height="32" rx="7" fill="#fffaf0" stroke="#3a2412" stroke-width="3.5"/><g fill="#2b1a0e"><circle cx="-7" cy="-7" r="3"/><circle cx="7" cy="-7" r="3"/><circle cx="0" cy="0" r="3"/><circle cx="-7" cy="7" r="3"/><circle cx="7" cy="7" r="3"/></g></g></g></svg></div><div class="logo big">LUDO</div><div class="hint center" data-i="authTag"></div></div>
     <div id="g-box2" class="gbox hidden"><div id="g-btn2"></div><div class="sep"><span data-i="or"></span></div></div>
     <div class="seg" id="auth-tabs"><button data-v="register" data-i="signUp"></button><button data-v="login" data-i="signIn"></button></div>
     <input id="a-user" maxlength="40" autocomplete="username" autocapitalize="off" dir="ltr">
@@ -61,12 +62,12 @@
     <input id="a-pass" type="password" maxlength="64" autocomplete="current-password" dir="ltr">
     <div class="autherr" id="a-err"></div>
     <button class="btn primary" id="b-auth-go"></button>
-    <button class="btn ghost" id="b-auth-guest" data-i="guestPlay"></button>
+    <button class="guestlink" id="b-auth-guest" data-i="guestPlay"></button>
   </section>
 
   <!-- ONLINE HUB -->
   <section id="s-online" class="screen hidden">
-    <header class="top"><button class="icon" id="b-on-back" aria-label="back"></button><div class="logo small" data-i="playOnline"></div><div class="tools"></div></header>
+    <header class="top"><button class="icon" id="b-on-back" aria-label="back"></button><div class="logo small" data-i="playOnline"></div><div class="tools"></div></header><div class="scene online"><div class="sceneart"><svg viewBox="0 0 220 90"><circle cx="110" cy="48" r="36" fill="#4aa3df" stroke="#3a2412" stroke-width="3"/><path d="M80 38c10-8 18 2 24-4s-2-10 8-12 14 8 8 16-14 4-12 14-10 6-16 0-8-10-12-14zM122 66c8-4 12-12 18-10s2 10-6 14-12 2-12-4z" fill="#6cc070" stroke="#3a2412" stroke-width="2"/><ellipse cx="100" cy="32" rx="9" ry="5" fill="rgba(255,255,255,.5)"/><g class="fl" transform="translate(150 6) scale(.6)"><g class="fl"><rect x="8" y="14" width="38" height="38" rx="9" fill="#fff7e6" stroke="#3a2412" stroke-width="3"/><circle cx="19" cy="25" r="3.4" fill="#3a2412"/><circle cx="35" cy="25" r="3.4" fill="#3a2412"/><circle cx="27" cy="33" r="3.4" fill="#3a2412"/><circle cx="19" cy="42" r="3.4" fill="#3a2412"/><circle cx="35" cy="42" r="3.4" fill="#3a2412"/></g></g><g class="fl2" transform="translate(14 38) scale(.5)"><g class="fl"><rect x="8" y="14" width="38" height="38" rx="9" fill="#fff7e6" stroke="#3a2412" stroke-width="3"/><circle cx="19" cy="25" r="3.4" fill="#3a2412"/><circle cx="35" cy="25" r="3.4" fill="#3a2412"/><circle cx="27" cy="33" r="3.4" fill="#3a2412"/><circle cx="19" cy="42" r="3.4" fill="#3a2412"/><circle cx="35" cy="42" r="3.4" fill="#3a2412"/></g></g></svg></div></div>
     <div class="conn" id="on-conn"><i class="dot"></i><span id="on-conn-t"></span></div>
     <button class="tile primary" id="b-qm"><span class="ti">🎲</span><span class="tt"><b data-i="quickMatch"></b><small data-i="quickMatchSub"></small></span></button>
     <div class="card">
@@ -115,7 +116,7 @@
 
   <!-- FRIENDS -->
   <section id="s-friends" class="screen hidden">
-    <header class="top"><button class="icon" id="b-fr-back" aria-label="back"></button><div class="logo small" data-i="friends"></div><div class="tools"></div></header>
+    <header class="top"><button class="icon" id="b-fr-back" aria-label="back"></button><div class="logo small" data-i="friends"></div><div class="tools"></div></header><div class="scene friends"><div class="sceneart"><svg viewBox="0 0 220 90"><g class="fl"><circle cx="70" cy="40" r="24" fill="#f0a63a" stroke="#3a2412" stroke-width="3"/><circle cx="62" cy="38" r="3" fill="#3a2412"/><circle cx="78" cy="38" r="3" fill="#3a2412"/><path d="M60 48q10 9 20 0" fill="none" stroke="#3a2412" stroke-width="3" stroke-linecap="round"/><path d="M48 70q22-14 44 0v14H48z" fill="#d94b3f" stroke="#3a2412" stroke-width="3"/></g><g class="fl2"><circle cx="150" cy="40" r="24" fill="#8fd0a0" stroke="#3a2412" stroke-width="3"/><circle cx="142" cy="38" r="3" fill="#3a2412"/><circle cx="158" cy="38" r="3" fill="#3a2412"/><path d="M140 48q10 9 20 0" fill="none" stroke="#3a2412" stroke-width="3" stroke-linecap="round"/><path d="M128 70q22-14 44 0v14h-44z" fill="#3f77d9" stroke="#3a2412" stroke-width="3"/></g><path d="M106 24c-6-8-18 2-6 12l6 6 6-6c12-10 0-20-6-12z" fill="#e5484d" stroke="#3a2412" stroke-width="2.5" class="pulse"/></svg></div></div>
     <div class="card">
       <div class="lbl" data-i="myCode"></div>
       <div class="mycode"><b id="fr-mycode" dir="ltr"></b><button class="btn small" id="b-fr-copy" data-i="copy"></button></div>
@@ -128,7 +129,7 @@
 
   <!-- LEADERBOARD -->
   <section id="s-lb" class="screen hidden">
-    <header class="top"><button class="icon" id="b-lb-back" aria-label="back"></button><div class="logo small" data-i="leaderboard"></div><div class="tools"></div></header>
+    <header class="top"><button class="icon" id="b-lb-back" aria-label="back"></button><div class="logo small" data-i="leaderboard"></div><div class="tools"></div></header><div class="scene lb"><div class="sceneart"><svg viewBox="0 0 220 90"><g class="fl"><path d="M80 12h60v26c0 18-14 28-30 28s-30-10-30-28z" fill="#f4c542" stroke="#3a2412" stroke-width="3.5"/><path d="M80 20H62c0 16 6 22 20 24M140 20h18c0 16-6 22-20 24" fill="none" stroke="#3a2412" stroke-width="3.5"/><rect x="98" y="66" width="24" height="9" fill="#c98a1a" stroke="#3a2412" stroke-width="3"/><rect x="84" y="75" width="52" height="10" rx="3" fill="#8a5a2b" stroke="#3a2412" stroke-width="3"/><path d="M110 22l5 11 12 1-9 8 3 12-11-6-11 6 3-12-9-8 12-1z" fill="#fff7e6" stroke="#3a2412" stroke-width="2"/></g><circle class="tw" cx="52" cy="26" r="4" fill="#f4c542"/><circle class="tw2" cx="170" cy="30" r="5" fill="#f4c542"/><circle class="tw" cx="176" cy="66" r="3" fill="#fff7e6"/></svg></div></div>
     <div class="seg" id="lb-tabs"><button data-k="global" data-i="lbGlobal"></button><button data-k="weekly" data-i="lbWeekly"></button><button data-k="monthly" data-i="lbMonthly"></button></div>
     <div class="card"><div class="plist" id="lb-list"></div><div class="hint center" id="lb-empty" data-i="lbEmpty"></div></div>
     <div class="hint center" id="lb-me"></div>
@@ -165,7 +166,7 @@
 
   <!-- GAME -->
   <section id="s-game" class="screen hidden">
-    <header class="top"><button class="icon" id="b-game-leave" aria-label="leave"></button><div class="roomtag" id="g-code" dir="ltr"></div><div class="tools" id="tools-game"></div></header>
+    <header class="top"><button class="icon" id="b-game-leave" aria-label="leave"></button><div class="roomtag" id="g-code" dir="ltr"></div><button class="icon" id="b-react" aria-label="emoji">😊</button><div class="tools" id="tools-game"></div></header>
     <div id="chips" class="chips"></div>
     <div class="timer"><div id="timerbar"></div></div>
     <div class="boardwrap" id="bw"><div class="stage"><div class="plane" id="plane"><div class="slab"></div><svg id="board" viewBox="0 0 15 15" dir="ltr"></svg><div id="toks" class="toks"></div></div></div></div>
@@ -178,7 +179,7 @@
 
   <!-- PROFILE -->
   <section id="s-profile" class="screen hidden">
-    <header class="top"><button class="icon" id="b-prof-back" aria-label="back"></button><div class="logo small" data-i="profile"></div><div class="tools"></div></header>
+    <header class="top"><button class="icon" id="b-prof-back" aria-label="back"></button><div class="logo small" data-i="profile"></div><div class="tools"></div></header><div class="scene profile"><div class="sceneart"><svg viewBox="0 0 220 90"><rect x="50" y="18" width="120" height="58" rx="10" fill="#fff7e6" stroke="#3a2412" stroke-width="3"/><circle cx="84" cy="47" r="15" fill="#f0a63a" stroke="#3a2412" stroke-width="3" class="fl"/><path d="M110 38h44M110 50h32M110 62h40" stroke="#3a2412" stroke-width="4" stroke-linecap="round" opacity=".7"/><path d="M158 10l4 8 9 1-6 6 2 9-8-4-8 4 2-9-6-6 9-1z" fill="#f4c542" stroke="#3a2412" stroke-width="2" class="tw"/></svg></div></div>
     <div class="card center">
       <div id="p-av" class="av big"></div>
       <div class="lbl" data-i="pickAvatar"></div>
@@ -209,7 +210,7 @@
 
   <!-- SETTINGS -->
   <section id="s-settings" class="screen hidden">
-    <header class="top"><button class="icon" id="b-set-back" aria-label="back"></button><div class="logo small" data-i="settings"></div><div class="tools"></div></header>
+    <header class="top"><button class="icon" id="b-set-back" aria-label="back"></button><div class="logo small" data-i="settings"></div><div class="tools"></div></header><div class="scene settings"><div class="sceneart"><svg viewBox="0 0 220 90"><g class="spin" style="transform-origin:90px 45px"><path d="M90 12l7 4 8-2 4 7 8 3-1 8 6 6-5 7 1 8-8 3-4 7-8-2-7 4-7-4-8 2-4-7-8-3 1-8-6-6 5-7-1-8 8-3 4-7 8 2z" fill="#c9a36a" stroke="#3a2412" stroke-width="3"/><circle cx="90" cy="45" r="12" fill="#fff3dc" stroke="#3a2412" stroke-width="3"/></g><g class="spin2" style="transform-origin:148px 56px"><path d="M148 38l5 3 6-1 3 5 6 2-1 6 4 5-4 5 1 6-6 2-3 5-6-1-5 3-5-3-6 1-3-5-6-2 1-6-4-5 4-5-1-6 6-2 3-5 6 1z" transform="scale(.7) translate(63 24)" fill="#8fd0a0" stroke="#3a2412" stroke-width="3.5"/></g></svg></div></div>
     <div class="card">
       <div class="lbl" data-i="theme"></div>
       <div id="set-themes" class="swgrid"></div>

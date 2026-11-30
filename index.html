@@ -19,6 +19,7 @@
       <svg viewBox="0 0 120 120" class="heroboard" id="hero"></svg>
     </div>
     <div class="card">
+      <button class="acctbar" id="acctbar"><span id="acctav" class="av"></span><span class="at"><b id="acctname"></b><small id="acctsub"></small></span><span class="chev">›</span></button>
       <label class="lbl" data-i="yourName"></label>
       <input id="name" maxlength="14" autocomplete="off">
       <div class="row2">
@@ -72,12 +73,66 @@
     <header class="top"><button class="icon" id="b-game-leave" aria-label="leave"></button><div class="roomtag" id="g-code" dir="ltr"></div><div class="tools" id="tools-game"></div></header>
     <div id="chips" class="chips"></div>
     <div class="timer"><div id="timerbar"></div></div>
-    <div class="boardwrap"><svg id="board" viewBox="0 0 15 15" dir="ltr"></svg></div>
+    <div class="boardwrap" id="bw"><div class="stage"><div class="plane" id="plane"><div class="slab"></div><svg id="board" viewBox="0 0 15 15" dir="ltr"></svg><div id="toks" class="toks"></div></div></div></div>
+    <div class="reacts game" id="greacts"></div>
     <div class="dock">
       <div id="status" class="status"></div>
-      <button id="dice" class="dice" aria-label="roll"></button>
+      <button id="dice" class="dice" aria-label="roll"><div class="dscene"><div class="dtilt"><div class="cube" id="cube"></div></div></div></button>
     </div>
   </section>
+
+  <!-- PROFILE -->
+  <section id="s-profile" class="screen hidden">
+    <header class="top"><button class="icon" id="b-prof-back" aria-label="back"></button><div class="logo small" data-i="profile"></div><div class="tools"></div></header>
+    <div class="card center">
+      <div id="p-av" class="av big"></div>
+      <div class="lbl" data-i="pickAvatar"></div>
+      <div id="p-presets" class="presets"></div>
+      <button class="btn small" id="b-upload" data-i="uploadPhoto"></button>
+      <input type="file" id="p-file" accept="image/*" class="hidden">
+      <div class="hint" data-i="avatarHint"></div>
+    </div>
+    <div class="card" id="p-form">
+      <div class="lbl" data-i="accountTitle"></div>
+      <input id="p-user" maxlength="14" autocomplete="off" autocapitalize="off" dir="ltr">
+      <input id="p-pass" type="password" maxlength="64" autocomplete="off" dir="ltr">
+      <div class="row2"><button class="btn primary" id="b-login" data-i="signIn"></button><button class="btn" id="b-register" data-i="signUp"></button></div>
+      <div class="hint" data-i="accountHint"></div>
+    </div>
+    <div class="card hidden" id="p-in">
+      <div class="lbl" id="p-who"></div>
+      <button class="btn" id="b-logout" data-i="signOut"></button>
+    </div>
+  </section>
+
+  <!-- SETTINGS -->
+  <section id="s-settings" class="screen hidden">
+    <header class="top"><button class="icon" id="b-set-back" aria-label="back"></button><div class="logo small" data-i="settings"></div><div class="tools"></div></header>
+    <div class="card">
+      <div class="lbl" data-i="theme"></div>
+      <div id="set-themes" class="swgrid"></div>
+      <div class="lbl" data-i="scheme"></div>
+      <div id="set-schemes" class="swgrid"></div>
+      <div class="lbl" data-i="looks"></div>
+      <div class="seg" id="set-3d"><button data-v="1" data-i="on3d"></button><button data-v="0" data-i="off3d"></button></div>
+      <div class="lbl" data-i="mode"></div>
+      <div class="seg" id="set-mode"><button data-v="dark" data-i="dark"></button><button data-v="light" data-i="light"></button></div>
+      <div class="lbl" data-i="language"></div>
+      <div class="seg" id="set-lang"><button data-v="ar">العربية</button><button data-v="en">English</button></div>
+      <div class="lbl" data-i="soundL"></div>
+      <div class="seg" id="set-snd"><button data-v="1" data-i="on"></button><button data-v="0" data-i="off"></button></div>
+    </div>
+  </section>
+
+  <!-- CHAT DRAWER -->
+  <div id="chat" class="drawer hidden">
+    <div class="dhead"><b data-i="chat"></b><button class="icon" id="b-chat-close" aria-label="close"></button></div>
+    <div id="cmsgs" class="cmsgs"></div>
+    <div class="reacts" id="creacts"></div>
+    <div class="cinput"><input id="cin" maxlength="120" autocomplete="off"><button class="btn primary small" id="b-csend" data-i="send"></button></div>
+  </div>
+  <div id="msheet" class="modal hidden"><div class="sheet"><div id="ms-name" class="trophy"></div>
+    <button class="btn" id="ms-mute"></button><button class="btn" id="ms-report" data-i="report"></button><button class="btn ghost" id="ms-cancel" data-i="cancel"></button></div></div>
 
   <!-- RESULT -->
   <div id="result" class="modal hidden">
@@ -87,6 +142,7 @@
       <div class="row2"><button class="btn primary" id="b-again"></button><button class="btn" id="b-home" data-i="home"></button></div>
     </div>
   </div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs id="pdefs"></defs></svg>
 </div>
 <script src="config.js"></script>
 <script src="engine.js"></script>

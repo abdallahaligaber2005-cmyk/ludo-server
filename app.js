@@ -276,22 +276,27 @@
       var g = el('linearGradient', { id: 'g' + i + (small ? 's' : ''), x1: 0, y1: 0, x2: 1, y2: 1 }, defs);
       el('stop', { offset: '0', 'stop-color': c }, g); el('stop', { offset: '1', 'stop-color': COLORS_DARK[i] }, g);
     });
+    var gl = el('linearGradient', { id: 'gloss' + (small ? 's' : ''), x1: 0, y1: 0, x2: 0, y2: 1 }, defs);
+    el('stop', { offset: '0', 'stop-color': '#fff', 'stop-opacity': '.38' }, gl); el('stop', { offset: '1', 'stop-color': '#fff', 'stop-opacity': '0' }, gl);
     // quadrants
     YARD.forEach(function (y, i) {
       el('rect', { x: y[0] + 0.15, y: y[1] + 0.15, width: 5.7, height: 5.7, rx: 0.9, fill: 'url(#g' + i + (small ? 's' : '') + ')' }, svg);
-      el('rect', { x: y[0] + 1, y: y[1] + 1, width: 4, height: 4, rx: 0.8, fill: 'rgba(255,255,255,.92)' }, svg);
+      el('rect', { x: y[0] + 0.15, y: y[1] + 0.15, width: 5.7, height: 2.6, rx: 0.9, fill: 'url(#gloss' + (small ? 's' : '') + ')' }, svg);
+      el('rect', { x: y[0] + 1, y: y[1] + 1.06, width: 4, height: 4, rx: 0.8, fill: 'rgba(0,0,0,.16)' }, svg);
+      el('rect', { x: y[0] + 1, y: y[1] + 1, width: 4, height: 4, rx: 0.8, fill: 'rgba(255,255,255,.93)' }, svg);
       if (!small) YSLOT.forEach(function (s) { el('circle', { cx: y[0] + s[0], cy: y[1] + s[1], r: 0.62, fill: COLORS[i], opacity: 0.22 }, svg); });
     });
     // track cells
     var cellFill = 'var(--cell)', stroke = 'var(--cellline)';
     PATH.forEach(function (p, i) {
       var startOf = i % 13 === 0 ? i / 13 : -1;
+      if (!small) el('rect', { x: p[1] + 0.04, y: p[0] + 0.1, width: 0.92, height: 0.92, rx: 0.16, fill: 'rgba(0,0,0,.18)' }, svg);
       el('rect', { x: p[1] + 0.04, y: p[0] + 0.04, width: 0.92, height: 0.92, rx: 0.16, fill: startOf >= 0 ? COLORS[startOf] : cellFill, stroke: stroke, 'stroke-width': 0.04 }, svg);
       if (i % 13 === 8 && !small) star(svg, p[1] + 0.5, p[0] + 0.5, 0.36, '#9aa0c8');
       if (startOf >= 0 && !small) star(svg, p[1] + 0.5, p[0] + 0.5, 0.3, 'rgba(255,255,255,.85)');
     });
     COL.forEach(function (cells, i) {
-      cells.forEach(function (p) { el('rect', { x: p[1] + 0.04, y: p[0] + 0.04, width: 0.92, height: 0.92, rx: 0.16, fill: COLORS[i], opacity: 0.88 }, svg); });
+      cells.forEach(function (p) { if (!small) el('rect', { x: p[1] + 0.04, y: p[0] + 0.1, width: 0.92, height: 0.92, rx: 0.16, fill: 'rgba(0,0,0,.2)' }, svg); el('rect', { x: p[1] + 0.04, y: p[0] + 0.04, width: 0.92, height: 0.92, rx: 0.16, fill: COLORS[i], opacity: 0.88 }, svg); });
     });
     // center
     var cx = 7.5, cy = 7.5;
@@ -353,6 +358,7 @@
     reset: function () { this.disp = null; this.queue = []; this.busy = false; this.lastSeq = -1; B.built = false; B.toks = {}; }
   };
 
+  var STEP_MS = 330; // one square per step, with a visible hop each time
   function posSnapshot(g) { return g.pos.map(function (a) { return a.slice(); }); }
 
   function drawTokens(g, legal) {
@@ -581,7 +587,7 @@
           drawTokens(withYou(s), s.game.legal);
           setTimeout(done, 160);
         }
-      }, 170);
+      }, STEP_MS);
     } else if (last && (last.type === 'rolled' || last.type === 'noMove' || last.type === 'tripleSix')) {
       anim.disp = posSnapshot(g);
       showDice(last.dice, g.colors[last.who], true);

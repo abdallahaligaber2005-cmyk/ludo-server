@@ -39,7 +39,7 @@
       userPh: 'اسم المستخدم', passPh: 'كلمة السر', guest: 'ضيف', guestSub: 'سجّل أو أنشئ حساب', signedAs: 'مسجّل باسم', tapProfile: 'اضغط لتغيير الصورة',
       settings: 'الإعدادات', theme: 'الثيم', scheme: 'ألوان الأحجار', looks: 'الشكل', on3d: 'ثلاثي الأبعاد', off3d: 'عادي (أخف)', mode: 'الوضع', dark: 'داكن', light: 'فاتح', language: 'اللغة', soundL: 'الصوت', on: 'شغال', off: 'مقفول',
       chat: 'الدردشة', send: 'إرسال', report: 'إبلاغ', cancel: 'إلغاء', mute: 'كتم', unmute: 'إلغاء الكتم', chatPh: 'اكتب رسالة…', muted: 'تم كتمك مؤقتًا', slow: 'براحة شوية، رسائل كتير', reported: 'تم الإبلاغ، شكرًا', muteDone: 'تم الكتم', unmuteDone: 'تم إلغاء الكتم',
-      taken: 'اسم المستخدم محجوز', wrongpass: 'كلمة السر غلط', nouser: 'الحساب غير موجود', badname: 'اسم غير صالح (3-14 حرف/رقم)', badpass: 'كلمة السر قصيرة (4 على الأقل)', rate: 'محاولات كتير، استنى شوية', badavatar: 'الصورة غير صالحة', loggedIn: 'تم تسجيل الدخول', created: 'تم إنشاء الحساب', waking: 'السيرفر بيصحى، ممكن ياخد حوالي نص دقيقة…', th_classic: 'كلاسيك', th_neon: 'نيون', th_wood: 'خشب', th_ocean: 'محيط', th_candy: 'حلوى', sc_classic: 'كلاسيك', sc_pastel: 'باستيل', sc_vivid: 'ساطع', sc_cb: 'واضح للألوان'
+      taken: 'اسم المستخدم محجوز', wrongpass: 'كلمة السر غلط', nouser: 'الحساب غير موجود', badname: 'اسم غير صالح (3-14 حرف/رقم)', badpass: 'كلمة السر قصيرة (4 على الأقل)', rate: 'محاولات كتير، استنى شوية', badavatar: 'الصورة غير صالحة', loggedIn: 'تم تسجيل الدخول', created: 'تم إنشاء الحساب', waking: 'السيرفر بيصحى، ممكن ياخد حوالي نص دقيقة…', mic: 'مايك', micOn: 'الصوت شغال', micMuted: 'المايك مقفول', micOff: 'إنهاء الصوت', micDenied: 'لازم تسمح بالمايك من الإعدادات', micNone: 'الصوت مش مدعوم على الجهاز ده', voiceJoin: 'دخلت الدردشة الصوتية', voicePlayerMute: 'كتم صوته', voicePlayerUnmute: 'فتح صوته', iosHint: 'علشان تثبت اللعبة: اضغط زر المشاركة ثم «إضافة إلى الشاشة الرئيسية»', installHint: 'ثبّت اللعبة', hintClose: 'تمام', th_classic: 'كلاسيك', th_neon: 'نيون', th_wood: 'خشب', th_ocean: 'محيط', th_candy: 'حلوى', sc_classic: 'كلاسيك', sc_pastel: 'باستيل', sc_vivid: 'ساطع', sc_cb: 'واضح للألوان'
     },
     en: {
       yourName: 'Your name', createRoom: 'Create room', join: 'Join', or: 'or', playBots: 'Play vs computer',
@@ -62,7 +62,7 @@
       userPh: 'Username', passPh: 'Password', guest: 'Guest', guestSub: 'Sign in or create an account', signedAs: 'Signed in as', tapProfile: 'Tap to change picture',
       settings: 'Settings', theme: 'Theme', scheme: 'Token colors', looks: 'Look', on3d: '3D', off3d: 'Flat (lighter)', mode: 'Mode', dark: 'Dark', light: 'Light', language: 'Language', soundL: 'Sound', on: 'On', off: 'Off',
       chat: 'Chat', send: 'Send', report: 'Report', cancel: 'Cancel', mute: 'Mute', unmute: 'Unmute', chatPh: 'Type a message…', muted: 'You are muted for a while', slow: 'Slow down, too many messages', reported: 'Reported, thanks', muteDone: 'Muted', unmuteDone: 'Unmuted',
-      taken: 'Username already taken', wrongpass: 'Wrong password', nouser: 'Account not found', badname: 'Invalid name (3-14 letters/digits)', badpass: 'Password too short (min 4)', rate: 'Too many tries, wait a bit', badavatar: 'Invalid image', loggedIn: 'Signed in', created: 'Account created', waking: 'Server is waking up, this can take about 30 seconds…', th_classic: 'Classic', th_neon: 'Neon', th_wood: 'Wood', th_ocean: 'Ocean', th_candy: 'Candy', sc_classic: 'Classic', sc_pastel: 'Pastel', sc_vivid: 'Vivid', sc_cb: 'Colorblind'
+      taken: 'Username already taken', wrongpass: 'Wrong password', nouser: 'Account not found', badname: 'Invalid name (3-14 letters/digits)', badpass: 'Password too short (min 4)', rate: 'Too many tries, wait a bit', badavatar: 'Invalid image', loggedIn: 'Signed in', created: 'Account created', waking: 'Server is waking up, this can take about 30 seconds…', mic: 'Mic', micOn: 'Voice on', micMuted: 'Mic muted', micOff: 'Leave voice', micDenied: 'Allow the microphone in settings', micNone: 'Voice is not supported on this device', voiceJoin: 'Joined voice chat', voicePlayerMute: 'Muted their voice', voicePlayerUnmute: 'Unmuted their voice', iosHint: 'To install: tap Share, then Add to Home Screen', installHint: 'Install the game', hintClose: 'OK', th_classic: 'Classic', th_neon: 'Neon', th_wood: 'Wood', th_ocean: 'Ocean', th_candy: 'Candy', sc_classic: 'Classic', sc_pastel: 'Pastel', sc_vivid: 'Vivid', sc_cb: 'Colorblind'
     }
   };
   var CN = { ar: ['أحمر', 'أخضر', 'أصفر', 'أزرق'], en: ['Red', 'Green', 'Yellow', 'Blue'] };
@@ -87,6 +87,8 @@
     back: '<svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>',
     close: '<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>',
     chat: '<svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg>',
+    mic: '<svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg>',
+    micx: '<svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M3 3l18 18"/></svg>',
     gear: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg>'
   };
 
@@ -146,12 +148,12 @@
     mk(theme === 'dark' ? ICON.sun : ICON.moon, function () { theme = theme === 'dark' ? 'light' : 'dark'; set('theme', theme); applySettings(); }, 'theme');
     mk(sound ? ICON.snd : ICON.mute, function () { sound = !sound; set('sound', sound ? '1' : '0'); applySettings(); }, 'sound');
     if (id === 'tools-home') mk(ICON.gear, function () { show('settings'); }, 'settings');
-    if (id === 'tools-lobby' || id === 'tools-game') { var cb = mk(ICON.chat, openChat, 'chat'); cb.id = 'chatbtn-' + id; cb.classList.toggle('hidden', S.mode !== 'online'); var bd = document.createElement('span'); bd.className = 'badge hidden'; cb.appendChild(bd); }
+    if (id === 'tools-lobby' || id === 'tools-game') { var cb = mk(ICON.chat, openChat, 'chat'); cb.id = 'chatbtn-' + id; cb.classList.toggle('hidden', S.mode !== 'online'); var mb = mk(ICON.mic, micTap, 'mic'); mb.className += ' micbtn'; var hb = mk(ICON.close, micHang, 'hangup'); hb.className += ' hangbtn hidden'; mb.classList.toggle('hidden', S.mode !== 'online'); var bd = document.createElement('span'); bd.className = 'badge hidden'; cb.appendChild(bd); }
   }
 
   /* ---------- screens ---------- */
   var screens = ['home', 'bots', 'lobby', 'game', 'profile', 'settings'];
-  function show(n) { screens.forEach(function (s) { $('s-' + s).classList.toggle('hidden', s !== n); }); S.screen = n; if (n === 'lobby' || n === 'game') updateChatBtns(); if (n === 'profile') renderProfile(); }
+  function show(n) { screens.forEach(function (s) { $('s-' + s).classList.toggle('hidden', s !== n); }); S.screen = n; var ph = $('pwahint'); if (ph) ph.classList.toggle('ing', n !== 'home'); if (n === 'lobby' || n === 'game') updateChatBtns(); if (n === 'profile') renderProfile(); }
 
   /* ---------- state ---------- */
   var S = { screen: 'home', view: null, net: null, mode: null, session: null, avs: {}, chat: [], unread: 0 };
@@ -220,10 +222,13 @@
   function onMsg(m) {
     if (m.t === 'joined') {
       S.session = { code: m.code, secret: m.secret };
+      if (m.ice && m.ice.length) V.ice = m.ice;
+      if (V.on) { for (var pk in V.peers) closePeer(pk); sendNet({ t: 'vjoin' }); }
       if (S.mode === 'online') set('session', JSON.stringify({ code: m.code, secret: m.secret, server: S.net && S.net.url }));
       return;
     }
     if (m.t === 'state') { onState(m.s); return; }
+    if (m.t === 'rtc') { onRtc(m); return; }
     if (m.t === 'avs') { for (var k in m.m) S.avs[k] = m.m[k]; if (S.view) { renderView(true, true); if (S.screen === 'lobby') renderLobby(); } return; }
     if (m.t === 'chathist') { S.chat = m.list || []; renderChat(); return; }
     if (m.t === 'chat') { S.chat.push(m.m); if (S.chat.length > 60) S.chat.shift(); onChatMsg(m.m); return; }
@@ -240,6 +245,7 @@
   }
 
   function goHome() {
+    stopVoice(false);
     if (S.net) S.net.close();
     S.net = null; S.session = null; S.view = null; S.mode = null; set('session', ''); S.chat = []; S.unread = 0; closeChat();
     anim.reset(); $('result').classList.add('hidden'); banner(''); show('home');
@@ -335,7 +341,6 @@
     if (B.toks[k]) return B.toks[k];
     var g = document.createElement('div'); g.className = 'tok';
     g.innerHTML = '<div class="pawn">' + PAWN_SVG(color) + '</div>';
-    g.firstChild.addEventListener('click', function () { if (g._movable) { sendNet({ t: 'move', i: ti }); g._movable = false; } });
     B.layer.appendChild(g);
     B.toks[k] = g;
     return g;
@@ -403,9 +408,138 @@
     c.style.transform = 'rotateX(' + (f[0] + cubeN.x) + 'deg) rotateY(' + (f[1] + cubeN.y) + 'deg)';
   }
 
+
+  /* ---------- voice chat (WebRTC mesh, signaling over the room socket) ---------- */
+  var V = { on: false, muted: false, stream: null, peers: {}, pm: {}, ice: [{ urls: 'stun:stun.l.google.com:19302' }], busy: false };
+  function gum(c) {
+    var md = navigator.mediaDevices;
+    if (md && md.getUserMedia) return md.getUserMedia(c);
+    var g = navigator.getUserMedia || navigator.webkitGetUserMedia || navigator.mozGetUserMedia;
+    if (!g) return Promise.reject(new Error('nosupport'));
+    return new Promise(function (ok, no) { g.call(navigator, c, ok, no); });
+  }
+  function voiceSupported() { return !!(window.RTCPeerConnection || window.webkitRTCPeerConnection) && !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia || navigator.getUserMedia || navigator.webkitGetUserMedia); }
+  function micTap() {
+    if (S.mode !== 'online') return;
+    if (!V.on) return joinVoice();
+    V.muted = !V.muted; setMic(); toast(t(V.muted ? 'micMuted' : 'micOn'));
+  }
+  function micHang() { stopVoice(true); toast(t('micOff')); }
+  function setMic() {
+    if (V.stream) V.stream.getAudioTracks().forEach(function (tr) { tr.enabled = !V.muted; });
+    updateMic();
+  }
+  function updateMic() {
+    document.querySelectorAll('.micbtn').forEach(function (b) {
+      b.classList.toggle('hidden', S.mode !== 'online');
+      b.classList.toggle('von', V.on && !V.muted); b.classList.toggle('vmut', V.on && V.muted);
+      b.innerHTML = (V.on && V.muted ? ICON.micx : ICON.mic);
+      var h = b.parentNode && b.parentNode.querySelector('.hangbtn');
+    });
+    document.querySelectorAll('.hangbtn').forEach(function (b) { b.classList.toggle('hidden', !V.on); });
+  }
+  function joinVoice() {
+    if (V.busy) return;
+    if (!voiceSupported()) return toast(t('micNone'));
+    V.busy = true;
+    gum({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true }, video: false }).then(function (st) {
+      V.busy = false;
+      if (S.mode !== 'online' || !S.net) { st.getTracks().forEach(function (x) { x.stop(); }); return; }
+      V.stream = st; V.on = true; V.muted = false; setMic();
+      sendNet({ t: 'vjoin' }); toast(t('voiceJoin'));
+    }, function (e) { V.busy = false; toast(t(e && e.message === 'nosupport' ? 'micNone' : 'micDenied')); });
+  }
+  function stopVoice(notify) {
+    for (var k in V.peers) closePeer(k);
+    if (V.stream) V.stream.getTracks().forEach(function (x) { x.stop(); });
+    V.stream = null; V.on = false; V.muted = false;
+    if (notify) sendNet({ t: 'vleave' });
+    updateMic();
+  }
+  function closePeer(i) {
+    var p = V.peers[i]; if (!p) return;
+    try { p.pc.close(); } catch (e) {}
+    if (p.audio) { try { p.audio.pause(); p.audio.srcObject = null; } catch (e) {} if (p.audio.parentNode) p.audio.parentNode.removeChild(p.audio); }
+    delete V.peers[i];
+  }
+  function rtcSend(to, d) { sendNet({ t: 'rtc', to: +to, d: d }); }
+  function mkPeer(i) {
+    var RPC = window.RTCPeerConnection || window.webkitRTCPeerConnection;
+    var pc = new RPC({ iceServers: V.ice }), p = { pc: pc, q: [], audio: null, have: false };
+    V.peers[i] = p;
+    V.stream.getTracks().forEach(function (tr) { pc.addTrack(tr, V.stream); });
+    pc.onicecandidate = function (e) { if (e.candidate) rtcSend(i, { cand: e.candidate }); };
+    pc.ontrack = function (e) {
+      var a = p.audio || document.createElement('audio');
+      a.autoplay = true; a.setAttribute('playsinline', ''); a.srcObject = e.streams && e.streams[0] ? e.streams[0] : new MediaStream([e.track]);
+      a.muted = !!V.pm[i]; p.audio = a; if (!a.parentNode) document.body.appendChild(a);
+      var pr = a.play(); if (pr && pr.catch) pr.catch(function () { document.addEventListener('click', function f() { document.removeEventListener('click', f); try { a.play(); } catch (e) {} }); });
+    };
+    pc.oniceconnectionstatechange = function () {
+      if (pc.iceConnectionState === 'failed' && V.peers[i] === p) { try { if (pc.restartIce) pc.restartIce(); } catch (e) {} }
+    };
+    return p;
+  }
+  function offerTo(i) {
+    var p = mkPeer(i);
+    p.pc.createOffer().then(function (o) { return p.pc.setLocalDescription(o); }).then(function () { rtcSend(i, { sdp: p.pc.localDescription }); }, function () { closePeer(i); });
+  }
+  function onRtc(m) {
+    if (!V.on || !V.stream) return;
+    var i = m.from, d = m.d || {}, p = V.peers[i];
+    if (d.sdp && d.sdp.type === 'offer') {
+      if (p) closePeer(i);
+      p = mkPeer(i);
+      p.pc.setRemoteDescription(new RTCSessionDescription(d.sdp)).then(function () { p.have = true; flushQ(p); return p.pc.createAnswer(); })
+        .then(function (a) { return p.pc.setLocalDescription(a); }).then(function () { rtcSend(i, { sdp: p.pc.localDescription }); }, function () { closePeer(i); });
+    } else if (d.sdp && d.sdp.type === 'answer' && p) {
+      p.pc.setRemoteDescription(new RTCSessionDescription(d.sdp)).then(function () { p.have = true; flushQ(p); }, function () {});
+    } else if (d.cand && p) {
+      if (p.have) { try { p.pc.addIceCandidate(new RTCIceCandidate(d.cand)); } catch (e) {} } else p.q.push(d.cand);
+    }
+  }
+  function flushQ(p) { p.q.splice(0).forEach(function (c) { try { p.pc.addIceCandidate(new RTCIceCandidate(c)); } catch (e) {} }); }
+  // lower seat index makes the offer, so two players never offer at once
+  function syncVoice(s) {
+    if (!V.on) return;
+    s.players.forEach(function (pl, i) {
+      if (i === s.you) return;
+      if (!pl.v && V.peers[i]) closePeer(i);
+      else if (pl.v && !V.peers[i] && s.you < i) offerTo(i);
+    });
+  }
+  function togglePlayerMute(i) {
+    V.pm[i] = !V.pm[i];
+    var p = V.peers[i]; if (p && p.audio) p.audio.muted = V.pm[i];
+    toast(t(V.pm[i] ? 'voicePlayerMute' : 'voicePlayerUnmute')); if (S.view) renderView(true, true);
+  }
+
+  /* ---------- tap to move: nearest movable pawn wins (works even when 3D hit-testing or overlays get in the way) ---------- */
+  var lastMoveSent = '';
+  function tapMove(ev) {
+    var s = S.view; if (!s || s.phase !== 'playing' || S.screen !== 'game') return;
+    var g = s.game; if (g.turn !== s.you || g.phase !== 'move' || anim.busy) return;
+    if (ev.target && ev.target.closest && ev.target.closest('#chatpanel, #msheet, #result, .sheet, .tools, .chips, #greacts, #dice')) return;
+    var x = ev.clientX, y = ev.clientY, bw = $('bw').getBoundingClientRect();
+    var inBoard = x >= bw.left - 20 && x <= bw.right + 20 && y >= bw.top - 40 && y <= bw.bottom + 60;
+    var best = null, bd = 1e9;
+    for (var k in B.toks) {
+      var n = B.toks[k]; if (!n._movable) continue;
+      var r = n.firstChild.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height * 0.55;
+      var dd = Math.sqrt((cx - x) * (cx - x) + (cy - y) * (cy - y));
+      if (dd < bd) { bd = dd; best = k; }
+    }
+    if (!best || !(bd < 70 || inBoard)) return;
+    var key = g.seq + ':' + best; if (key === lastMoveSent) return; lastMoveSent = key;
+    var ti = +best.split('_')[1];
+    sendNet({ t: 'move', i: ti }); buzz(15);
+    for (var q in B.toks) B.toks[q]._movable = false;
+  }
+  document.addEventListener('click', tapMove, true);
+
   /* ---------- state handling ---------- */
   function onState(s) {
-    S.view = s;
+    S.view = s; syncVoice(s);
     if (s.phase === 'lobby') { anim.reset(); $('result').classList.add('hidden'); if (S.screen !== 'lobby') show('lobby'); renderLobby(); return; }
     if (S.screen !== 'game') { show('game'); anim.reset(); }
     if (!B.built) buildBoard();
@@ -441,7 +575,7 @@
         if (i < steps.length) { anim.disp[pi][ti] = steps[i++]; drawTokens(withYou(s), []); SFX.step(); }
         else {
           clearInterval(iv);
-          last.captured.forEach(function (c) { anim.disp[c.player][c.token] = -1; });
+          last.captured.forEach(function (c) { anim.disp[c.player][c.token] = -1; var cn = B.toks[c.player + '_' + c.token]; if (cn) { cn.classList.add('capd'); setTimeout(function () { cn.classList.remove('capd'); }, 700); } });
           anim.disp = posSnapshot(g);
           if (last.captured.length) { SFX.cap(); buzz(60); if (S.mode === 'local' && S.net && S.net.room) botReact(S.net.room, 'cap'); } else if (last.finished) SFX.home();
           drawTokens(withYou(s), s.game.legal);
@@ -479,6 +613,7 @@
       d.children[0].insertBefore(avNode(s.players[i].av, pname(s, i), 'av'), d.children[0].firstChild);
       d.children[0].lastChild.textContent = pname(s, i); d.children[2].textContent = fin + '/4 ' + t('finTxt');
       d.setAttribute('data-p', i);
+      if (s.players[i].v) { var vo = document.createElement('span'); vo.className = 'vo' + (V.pm[i] ? ' pm' : ''); vo.innerHTML = V.pm[i] ? ICON.micx : ICON.mic; d.appendChild(vo); if (i !== s.you) { d.classList.add('vtap'); d.onclick = (function (k) { return function () { togglePlayerMute(k); }; })(i); } }
       ch.appendChild(d);
     }
     // board tokens
@@ -725,6 +860,7 @@
   function openChat() { S.unread = 0; updateChatBtns(); $('chat').classList.remove('hidden'); renderChat(); }
   function closeChat() { var c = $('chat'); if (c) c.classList.add('hidden'); }
   function updateChatBtns() {
+    updateMic();
     ['tools-lobby', 'tools-game'].forEach(function (id) {
       var b = $('chatbtn-' + id); if (!b) return;
       b.classList.toggle('hidden', S.mode !== 'online');
@@ -778,6 +914,37 @@
 
   function init() {
     applySettings();
+    // compat: old WebViews without aspect-ratio / 3D get a JS-sized board and the flat look
+    try {
+      var noAR = !(window.CSS && CSS.supports && CSS.supports('aspect-ratio', '1'));
+      var no3d = !(window.CSS && CSS.supports && (CSS.supports('transform-style', 'preserve-3d') || CSS.supports('-webkit-transform-style', 'preserve-3d')));
+      if (no3d) { d3 = false; document.body.classList.add('no3d'); }
+      if (noAR) {
+        document.body.classList.add('noar');
+        var fixAR = function () { var bw = $('bw'); if (!bw) return; var w = bw.clientWidth; if (w) { bw.style.height = w + 'px'; $('toks').style.setProperty('--tw', ((w - 16) / 15) + 'px'); } };
+        window.addEventListener('resize', fixAR); setInterval(fixAR, 700); fixAR();
+      }
+    } catch (e) {}
+    // PWA: service worker + install hints
+    try {
+      if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) navigator.serviceWorker.register('sw.js').catch(function () {});
+      var standalone = (window.navigator.standalone === true) || (window.matchMedia && matchMedia('(display-mode: standalone)').matches);
+      var ios = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+      var hint = $('pwahint');
+      if (hint && /^https?:$/.test(location.protocol) && !standalone && get('hint', '') !== '1' && !/Android.*wv\)|; wv\)/.test(navigator.userAgent)) {
+        var showHint = function (msg, withBtn) {
+          hint.innerHTML = ''; var sp = document.createElement('span'); sp.textContent = msg; hint.appendChild(sp);
+          var b = document.createElement('button'); b.textContent = withBtn ? t('installHint') : t('hintClose'); hint.appendChild(b);
+          var c = document.createElement('button'); c.textContent = '×'; c.className = 'x'; hint.appendChild(c);
+          c.onclick = function () { hint.classList.add('hidden'); set('hint', '1'); };
+          b.onclick = function () { if (withBtn && window.__deferred) { window.__deferred.prompt(); } hint.classList.add('hidden'); set('hint', '1'); };
+          hint.classList.remove('hidden');
+        };
+        if (ios) setTimeout(function () { showHint(t('iosHint'), false); }, 1500);
+        window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); window.__deferred = e; showHint(t('installHint'), true); });
+      }
+    } catch (e) {}
+
     $('name').value = get('name', '');
     var def = (window.LUDO_CONFIG && window.LUDO_CONFIG.server) || '';
     if (!def && /^https?:$/.test(location.protocol)) def = location.origin.replace(/^http/, 'ws');

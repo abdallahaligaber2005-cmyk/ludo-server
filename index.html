@@ -20,29 +20,71 @@
   <!-- HOME -->
   <section id="s-home" class="screen">
     <header class="top"><div class="logo">LUDO</div><div class="tools" id="tools-home"></div></header>
-    <div class="hero">
+    <button class="acctbar prof" id="acctbar"><span id="acctav" class="av"></span><span class="at"><b id="acctname"></b><small id="acctsub"></small><span class="xpbar hidden" id="xpbar"><i id="xpfill"></i></span></span><span class="rank hidden" id="rankbadge"></span><span class="chev">›</span></button>
+    <button class="daily hidden" id="b-daily"><span class="gift">🎁</span><span class="dt"><b data-i="dailyTitle"></b><small id="dailySub"></small></span><span class="claim" data-i="claim"></span></button>
+    <div class="hero small">
       <svg viewBox="0 0 120 120" class="heroboard" id="hero"></svg>
     </div>
-    <div class="card">
-      <button class="acctbar" id="acctbar"><span id="acctav" class="av"></span><span class="at"><b id="acctname"></b><small id="acctsub"></small></span><span class="chev">›</span></button>
-      <label class="lbl" data-i="yourName"></label>
-      <input id="name" maxlength="14" autocomplete="off">
-      <div class="row2">
-        <button class="btn primary" id="b-create" data-i="createRoom"></button>
+    <div class="tiles">
+      <button class="tile primary" id="b-online"><span class="ti">🌍</span><span class="tt"><b data-i="playOnline"></b><small data-i="playOnlineSub"></small></span></button>
+      <button class="tile" id="b-fp"><span class="ti">👥</span><span class="tt"><b data-i="playFriends"></b><small data-i="playFriendsSub"></small></span></button>
+      <button class="tile" id="b-local"><span class="ti">🤖</span><span class="tt"><b data-i="playBots"></b><small data-i="playBotsSub"></small></span></button>
+      <div class="mini">
+        <button class="tile sm" id="b-friends"><span class="ti">💬</span><b data-i="friends"></b><span class="badge hidden" id="frbadge"></span></button>
+        <button class="tile sm" id="b-lb"><span class="ti">🏆</span><b data-i="leaderboard"></b></button>
       </div>
-      <div class="join">
-        <input id="code" maxlength="4" autocomplete="off" autocapitalize="characters" placeholder="ABCD" dir="ltr">
-        <button class="btn" id="b-join" data-i="join"></button>
-      </div>
-      <div class="sep"><span data-i="or"></span></div>
-      <button class="btn ghost" id="b-local" data-i="playBots"></button>
-      <details class="srv">
-        <summary data-i="server"></summary>
-        <input id="server" dir="ltr" placeholder="wss://your-server.example" autocomplete="off" autocapitalize="off">
-        <div class="hint" data-i="serverHint"></div>
-        <div id="srvstat" class="hint"></div>
-      </details>
     </div>
+    <details class="srv">
+      <summary data-i="server"></summary>
+      <input id="server" dir="ltr" placeholder="wss://your-server.example" autocomplete="off" autocapitalize="off">
+      <div class="hint" data-i="serverHint"></div>
+      <div id="srvstat" class="hint"></div>
+    </details>
+  </section>
+
+  <!-- PLAY WITH FRIENDS (room code) -->
+  <div id="fpsheet" class="modal hidden"><div class="sheet">
+    <div class="trophy" data-i="playFriends"></div>
+    <label class="lbl" data-i="yourName"></label>
+    <input id="name" maxlength="14" autocomplete="off">
+    <button class="btn primary" id="b-create" data-i="createRoom"></button>
+    <div class="sep"><span data-i="or"></span></div>
+    <div class="join">
+      <input id="code" maxlength="4" autocomplete="off" autocapitalize="characters" placeholder="ABCD" dir="ltr">
+      <button class="btn" id="b-join" data-i="join"></button>
+    </div>
+    <button class="btn ghost" id="b-fp-close" data-i="cancel"></button>
+  </div></div>
+
+  <!-- QUICK MATCH SEARCH -->
+  <div id="qm" class="modal hidden"><div class="sheet center">
+    <div class="radar"><i></i><i></i><i></i><span>🌍</span></div>
+    <div class="trophy" id="qm-title" data-i="searching"></div>
+    <div class="hint center" id="qm-sub"></div>
+    <button class="btn ghost" id="b-qm-cancel" data-i="cancel"></button>
+  </div></div>
+
+  <!-- INVITE POPUP -->
+  <div id="invpop" class="invpop hidden"><div class="av" id="inv-av"></div><div class="it"><b id="inv-name"></b><small data-i="invitesYou"></small></div><button class="btn primary small" id="b-inv-yes" data-i="accept"></button><button class="icon sm" id="b-inv-no" aria-label="x">✕</button></div>
+
+  <!-- FRIENDS -->
+  <section id="s-friends" class="screen hidden">
+    <header class="top"><button class="icon" id="b-fr-back" aria-label="back"></button><div class="logo small" data-i="friends"></div><div class="tools"></div></header>
+    <div class="card">
+      <div class="lbl" data-i="myCode"></div>
+      <div class="mycode"><b id="fr-mycode" dir="ltr"></b><button class="btn small" id="b-fr-copy" data-i="copy"></button></div>
+      <div class="join"><input id="fr-add" maxlength="16" autocomplete="off" autocapitalize="off" dir="ltr" placeholder="" style="letter-spacing:1px;font-size:16px;text-transform:none"><button class="btn primary" id="b-fr-add" data-i="add"></button></div>
+      <div class="hint" data-i="addHint"></div>
+    </div>
+    <div class="card" id="fr-reqcard"><div class="lbl" data-i="requests"></div><div class="plist" id="fr-reqs"></div></div>
+    <div class="card"><div class="lbl" id="fr-title"></div><div class="plist" id="fr-list"></div><div class="hint center" id="fr-empty" data-i="noFriends"></div></div>
+  </section>
+
+  <!-- LEADERBOARD -->
+  <section id="s-lb" class="screen hidden">
+    <header class="top"><button class="icon" id="b-lb-back" aria-label="back"></button><div class="logo small" data-i="leaderboard"></div><div class="tools"></div></header>
+    <div class="card"><div class="plist" id="lb-list"></div><div class="hint center" id="lb-empty" data-i="lbEmpty"></div></div>
+    <div class="hint center" id="lb-me"></div>
   </section>
 
   <!-- BOTS SETUP -->
@@ -62,7 +104,7 @@
     <div class="card center">
       <div class="lbl" data-i="roomCode"></div>
       <div class="bigcode" id="l-code" dir="ltr"></div>
-      <button class="btn small" id="b-share" data-i="share"></button>
+      <div class="row2"><button class="btn small" id="b-share" data-i="share"></button><button class="btn small primary hidden" id="b-invite" data-i="inviteFriends"></button></div>
     </div>
     <div class="card"><div id="l-players" class="plist"></div>
       <div class="row2" id="l-host">
@@ -102,11 +144,16 @@
       <input id="p-user" maxlength="14" autocomplete="off" autocapitalize="off" dir="ltr">
       <input id="p-pass" type="password" maxlength="64" autocomplete="off" dir="ltr">
       <div class="row2"><button class="btn primary" id="b-login" data-i="signIn"></button><button class="btn" id="b-register" data-i="signUp"></button></div>
+      <div id="g-box" class="hidden gbox"><div class="sep"><span data-i="or"></span></div><div id="g-btn"></div></div>
       <div class="hint" data-i="accountHint"></div>
     </div>
     <div class="card hidden" id="p-in">
       <div class="lbl" id="p-who"></div>
       <button class="btn" id="b-logout" data-i="signOut"></button>
+    </div>
+    <div class="card hidden" id="p-stats">
+      <div class="lbl" data-i="stats"></div><div class="stats" id="p-statgrid"></div>
+      <div class="lbl" data-i="achievements"></div><div class="achs" id="p-achs"></div>
     </div>
   </section>
 
@@ -143,7 +190,7 @@
   <div id="result" class="modal hidden">
     <div class="sheet">
       <div class="trophy" id="r-title"></div>
-      <div id="r-list" class="rlist"></div>
+      <div id="r-list" class="rlist"></div><div class="progress hidden" id="r-prog"></div>
       <div class="row2"><button class="btn primary" id="b-again"></button><button class="btn" id="b-home" data-i="home"></button></div>
     </div>
   </div>

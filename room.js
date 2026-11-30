@@ -61,6 +61,7 @@
     this.turnMs = opts.turnMs || 45000;
     this.graceMs = opts.graceMs || 8000;
     this.botMs = opts.botMs || 900;
+    this.autoMs = opts.autoMs || 1000;
     this.players = [];
     this.phase = 'lobby';
     this.game = null;
@@ -108,7 +109,7 @@
   Room.prototype.disconnect = function (conn) {
     var p = this.byConn(conn);
     if (!p) return;
-    p.conn = null; this.touched = Date.now();
+    p.conn = null; p.voice = false; this.touched = Date.now();
     if (this.phase === 'lobby') {
       this.players.splice(this.players.indexOf(p), 1);
     }
@@ -175,6 +176,14 @@
       case 'ping':
         this.sendTo(conn, { t: 'pong' });
         return;
+      case 'vjoin': p.voice = true; break;
+      case 'vleave': p.voice = false; break;
+      case 'rtc':
+        var tp = this.players[m.to | 0];
+        if (!p.voice || !tp || tp === p || !tp.voice || !tp.conn || !m.d || typeof m.d !== 'object') return;
+        if (JSON.stringify(m.d).length > 8000) return;
+        this.sendTo(tp.conn, { t: 'rtc', from: idx, d: m.d });
+        return;
       default:
         return;
     }
@@ -232,7 +241,7 @@
       this.players.splice(i, 1);
     } else {
       // keep the seat, a bot takes over so the others can finish
-      p.bot = true; p.conn = null; p.secret = null;
+      p.bot = true; p.conn = null; p.secret = null; p.voice = false;
     }
     if (conn) this.sendTo(conn, { t: 'left' });
     this.broadcast(); this.schedule();
@@ -258,7 +267,7 @@
     var out = {
       code: this.code, phase: this.phase, you: idx, host: this.hostIdx(),
       players: this.players.map(function (p, i) {
-        return { name: p.name, bot: !!p.bot, online: !!p.bot || !!p.conn, color: g ? g.colors[i] : null, av: p.avId || null, acct: !!p.acct };
+        return { name: p.name, bot: !!p.bot, online: !!p.bot || !!p.conn, color: g ? g.colors[i] : null, av: p.avId || null, acct: !!p.acct, v: !!p.voice };
       }),
       now: Date.now(), turnEnds: this.turnEnds
     };
@@ -293,6 +302,7 @@
     if (this.phase !== 'playing') return;
     var g = this.game, p = this.players[g.turn], delay;
     if (p.bot) delay = this.botMs + Math.random() * 500;
+    else if (p.conn && g.phase === 'move' && this.onlyChoice(g)) delay = this.autoMs;
     else if (!p.conn) delay = this.graceMs;
     else { delay = this.turnMs; this.turnEnds = Date.now() + delay; }
     this.timer = setTimeout(function () { self.autoplay(); }, delay);
@@ -300,6 +310,15 @@
       // let clients know the deadline (state already broadcast before schedule, so resend)
       this.broadcast();
     }
+  };
+
+  // true when every legal move is equivalent (one legal move, or tokens sharing one square): nothing to choose
+  Room.prototype.onlyChoice = function (g) {
+    var mv = E.legalMoves(g);
+    if (!mv.length) return false;
+    var pos = g.pos[g.turn], first = pos[mv[0]];
+    for (var i = 1; i < mv.length; i++) if (pos[mv[i]] !== first) return false;
+    return true;
   };
 
   Room.prototype.autoplay = function () {

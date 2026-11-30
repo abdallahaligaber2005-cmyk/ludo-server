@@ -183,6 +183,7 @@
         this.sendTo(conn, { t: 'pong' });
         return;
       case 'vjoin': p.voice = true; break;
+      case 'sync': this.sendTo(conn, { t: 'state', s: this.view(idx) }); break;
       case 'vleave': p.voice = false; break;
       case 'rtc':
         var tp = this.players[m.to | 0];

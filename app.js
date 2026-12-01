@@ -176,7 +176,7 @@
     ['b-prof-back', 'b-set-back', 'b-fr-back', 'b-lb-back', 'b-on-back'].forEach(function (id) { $(id).innerHTML = '<span style="display:inline-block;transform:scaleX(' + (lang === 'ar' ? -1 : 1) + ')">' + ICON.back + '</span>'; });
     $('b-chat-close').innerHTML = ICON.close;
     buildSettings(); renderAcct(); buildReacts();
-    if ($('vtag')) $('vtag').textContent = 'v' + APPV;
+    if ($('vtag')) $('vtag').textContent = 'v' + APPV + ' · ' + BUILDT;
     if (pawnsFor !== scheme) buildDefs();
     if (S.view) { B.built = false; renderView(); }
     if (!S.view) drawHero(); // theme/scheme changes repaint the home preview board immediately
@@ -920,7 +920,8 @@
   }
 
   /* ---------- v1.9.3: reconnect resync + hidden debug panel (background music removed entirely: only short WebAudio sound effects remain) ---------- */
-  var APPV = '1.9.5';
+  var APPV = '1.9.6';
+  var BUILDT = 'b196';
   var DBG = { errs: [] };
   function dbgLog(x) { DBG.errs.push(String(x).slice(0, 300)); if (DBG.errs.length > 8) DBG.errs.shift(); }
   window.addEventListener('error', function (e) { dbgLog((e.message || 'err') + ' @' + (e.filename || '').split('/').pop() + ':' + e.lineno); });

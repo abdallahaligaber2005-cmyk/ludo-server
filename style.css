@@ -468,7 +468,6 @@ input,textarea,select{background:#fffaf0!important;color:var(--ink)!important;bo
 input::placeholder{color:#a58763}
 .pwa,.pwahint,#pwahint{background:#fff3dc!important;color:var(--ink)!important;border:3px solid var(--ink)!important}
 :root{--cell:#fff7e6;--cellline:#8a6a3c}
-body.th-neon,body.th-wood,body.th-ocean,body.th-candy{--cell:#fff7e6;--cellline:#8a6a3c}
 .presets button:not(.ill){background:#f7e6c2!important;border:2px solid var(--ink)!important}
 .tok .pawn{filter:none!important}
 /* guest = small secondary link */
